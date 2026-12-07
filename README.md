@@ -1,17 +1,21 @@
 # Root League
 
-A league for the board game Root. You play 3 or 4 games across the season, each at a table of 4 and with a faction from your own ranked list, and wins are what count. Season 1 is being set up now; no games have been played yet.
+A league for the board game Root. Every game is a table of 4, each player plays a faction from their own ranked list, and only wins count. Season 1 is underway: the roster is set, pairings are published, and week one is starting.
 
-## New here
+## Playing in Season 1
 
-1. **Read** the [format](league/format.md) to see how the league runs.
-2. **Check** the [roster](season-1/roster.md) to see who is in.
-3. **Rank** the factions you want to play, best first. Each faction's code, type and reach are on [factions](league/factions.md); everyone's lists are in [`preferences.json`](season-1/preferences.json).
-4. **Look** at [how pairing works](league/how-pairing-works.md) to see how your games and factions are chosen.
+The league website is where the season runs. Sign in with Discord to:
+
+- **See** your games on Home and every game, with seats, factions and maps, on Pairings.
+- **Report** a result once your game is done.
+- **Check** the Standings.
+- **Make** pick'ems on games you are sitting out.
+
+The roster, pairings, results, standings and pick'em scores all live on the site. Nothing in this repo records them.
 
 ## How the league works
 
-These apply to every season.
+These apply to every season. The site's League info pages are built from them.
 
 | Page | What it covers |
 |---|---|
@@ -19,15 +23,16 @@ These apply to every season.
 | [Pairing rules](league/pairing-rules.md) | What every set of pairings must satisfy: factions, meetings, seats, maps and reach. |
 | [How pairing works](league/how-pairing-works.md) | The steps the pairing tool takes, in plain terms, with links to the code. |
 | [Factions](league/factions.md) | Every faction with its code, type and reach, and the Law of Root reach rule. |
+| [Pick'em rules](league/pickem-rules.md) | How to make picks and how they score. |
 
-## Season 1
+## Season 1 seed
 
-| Page | What it covers |
-|---|---|
-| [Roster](season-1/roster.md) | Confirmed and possible players. |
-| [`preferences.json`](season-1/preferences.json) | Each player's ranked faction list, and whether it is submitted or provisional. |
-| [Pairings](season-1/pairings.md) | Who plays whom, where and as what, with results once games are played. |
+The files in [season-1/](season-1/) are what the site was seeded from before the season started: the [roster](season-1/roster.md) and each player's ranked faction list in [`preferences.json`](season-1/preferences.json). The seed script and tests still read them. Changes to the roster or lists now happen on the site.
+
+## Website
+
+The site is in [site/](site/README.md): React and Vite, backed by Supabase, deployed to Railway with Discord sign-in. Its README covers local development and environment variables. The [setup runbook](site/docs/setup-runbook.md), [Supabase walkthrough](site/docs/supabase-walkthrough.md) and [Railway walkthrough](site/docs/railway-walkthrough.md) cover the launch.
 
 ## Planning
 
-Will's working notes: decisions so far, open questions, sample pairings, the final-table math and the pairing tool. Nothing there is a league rule. Start at [planning/](planning/README.md).
+Will's working notes: decisions, open questions, sample pairings, the final-table math, the pairing tool and the website plan and design. Nothing there is a league rule. Start at [planning/](planning/README.md).
