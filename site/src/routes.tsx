@@ -39,6 +39,7 @@ export const routes: RouteObject[] = [
           { path: '/admin/disputes', lazy: async () => ({ Component: (await import('./pages/admin/Disputes')).Disputes }) },
           { path: '/admin/fixit', HydrateFallback: () => <p role="status">Loading Fix it</p>, lazy: async () => ({ Component: (await import('./pages/admin/FixIt')).FixIt }) },
           { path: '/admin/csv', lazy: async () => ({ Component: (await import('./pages/admin/Csv')).Csv }) },
+          { path: '/admin/pickems', lazy: async () => ({ Component: (await import('./pages/admin/PickemReport')).PickemReport }) },
         ],
       },
       { path: '*', element: <Placeholder title="Page not found" /> },
