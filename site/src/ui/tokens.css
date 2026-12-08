@@ -10,6 +10,7 @@
   --link: #1D4B38; --adm: #15201B; --sel: #1D4B38;
   --focus: #2B6CB0; --focus-on-band: #9CC3F0;
   --discord: #4752C4;
+  --pick-bar: #C4DACB;
 
   /* the header band and the admin bar stay dark green in both themes */
   --band-text: #C3D2C9; --band-line: #8FA699; --band-adm: #1D4B38; --band-adm-text: #D5E3DA;
@@ -45,7 +46,7 @@
     --paper: #0F1713; --card: #17211C; --ink: #E8EFEA; --ink2: #A9B8AE; --line: #2A3831; --line2: #4A5C52;
     --forest: #2E7B58; --forest-wash: #1F3A2D; --clay: #F0A08A; --clay-wash: #3C211A; --ok: #86D6A8; --ok-wash: #173A27;
     --warn: #F2C56A; --warn-wash: #3B2D0C; --warn-ink: #F6D58E;
-    --blue: #A6CBE0; --blue-wash: #1A2D39; --link: #8FD1AE; --adm: #E8EFEA; --sel: #5FBF8E;
+    --blue: #A6CBE0; --blue-wash: #1A2D39; --link: #8FD1AE; --adm: #E8EFEA; --sel: #5FBF8E; --pick-bar: #24463A;
     color-scheme: dark;
   }
 }
@@ -54,6 +55,6 @@
   --paper: #0F1713; --card: #17211C; --ink: #E8EFEA; --ink2: #A9B8AE; --line: #2A3831; --line2: #4A5C52;
   --forest: #2E7B58; --forest-wash: #1F3A2D; --clay: #F0A08A; --clay-wash: #3C211A; --ok: #86D6A8; --ok-wash: #173A27;
   --warn: #F2C56A; --warn-wash: #3B2D0C; --warn-ink: #F6D58E;
-  --blue: #A6CBE0; --blue-wash: #1A2D39; --link: #8FD1AE; --adm: #E8EFEA; --sel: #5FBF8E;
+  --blue: #A6CBE0; --blue-wash: #1A2D39; --link: #8FD1AE; --adm: #E8EFEA; --sel: #5FBF8E; --pick-bar: #24463A;
   color-scheme: dark;
 }

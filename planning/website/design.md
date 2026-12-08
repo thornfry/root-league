@@ -27,6 +27,7 @@ The visual and flow design for the league website, approved by Will on 2026-11-2
 | Invite and set up | `Whitelist`, `SeasonSetup`, `Roster` |
 | Start season | `AdminDashboard`, `StartSeason` (draft ready), `StartSeasonFailed` (blocked, re-roll) |
 | During the season | `Disputes`, `FixIt`, `FixItPhone`, `Csv` |
+| Pick'em report | Admin only, deidentified, percentages with no counts: [canvas](https://claude.ai/artifact/92P33UQ2cTmhGYtAp5uTUV) |
 
 **Foundations:** `Main`.
 

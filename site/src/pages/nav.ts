@@ -29,6 +29,7 @@ export const ADMIN_NAV: NavItem[] = [
   { to: '/admin/disputes', label: 'Disputes' },
   { to: '/admin/fixit', label: 'Fix it' },
   { to: '/admin/csv', label: 'CSV' },
+  { to: '/admin/pickems', label: "Pick'ems" },
 ]
 
 export function playerNav(onRoster: boolean): NavItem[] {

@@ -59,6 +59,7 @@ const PAIRS: [string, string, string][] = [
   ['ok', 'card', 'ok text on a card'],
   ['clay', 'card', 'danger button and error text'],
   ['ink', 'ok-wash', 'selected option'],
+  ['ink', 'pick-bar', 'pick report seat fill'],
   ['#FFFFFF', 'discord', 'Discord button'],
   ['#FFFFFF', '#15201B', 'toast'],
   ['#FFFFFF', '#8A2F1A', 'error toast'],
