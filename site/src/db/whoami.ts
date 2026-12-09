@@ -10,7 +10,12 @@ export interface Whoami {
   /** The Discord name from the sign-in, or the ID when the account has none. */
   discordName: string | null
   whitelisted: boolean
+  /** A full admin: can change things. */
   isAdmin: boolean
+  /** A read-only admin: sees the admin screens, changes nothing. Never set together with isAdmin. */
+  isReadAdmin: boolean
+  /** Either kind of admin. Use this for who may open the admin screens. */
+  canViewAdmin: boolean
   personId: string | null
   displayName: string | null
   roles: string[]
@@ -22,6 +27,8 @@ export const SIGNED_OUT: Whoami = {
   discordName: null,
   whitelisted: false,
   isAdmin: false,
+  isReadAdmin: false,
+  canViewAdmin: false,
   personId: null,
   displayName: null,
   roles: [],
@@ -32,12 +39,16 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? 
 /** Turn the function's JSON into a typed value. Anything missing reads as the safest answer. */
 export function parseWhoami(json: Json | null): Whoami {
   const o = json && typeof json === 'object' && !Array.isArray(json) ? json : {}
+  const isAdmin = o.whitelisted === true && o.is_admin === true
+  const isReadAdmin = o.whitelisted === true && o.is_read_admin === true
   return {
     signedIn: o.signed_in === true,
     discordId: str(o.discord_id),
     discordName: str(o.discord_name),
     whitelisted: o.whitelisted === true,
-    isAdmin: o.whitelisted === true && o.is_admin === true,
+    isAdmin,
+    isReadAdmin,
+    canViewAdmin: isAdmin || isReadAdmin,
     personId: str(o.person_id),
     displayName: str(o.display_name),
     roles: Array.isArray(o.roles) ? o.roles.filter((r): r is string => typeof r === 'string') : [],

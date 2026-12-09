@@ -8,7 +8,7 @@ import { RouterProvider } from 'react-router/dom'
 import { adminJson, makeFakeDb } from '../test-support/fakeDb'
 import { setViewport } from '../test-support/viewport'
 import { routes } from '../routes'
-import { ADMIN_NAV, playerNav } from './nav'
+import { ADMIN_NAV, adminNav, playerNav } from './nav'
 import { Placeholder } from './Placeholder'
 import { Shell, type ShellSession } from './Shell'
 
@@ -17,6 +17,7 @@ vi.mock('../db/client', () => ({ getSupabase: () => h.db, isConfigured: () => tr
 
 const player: ShellSession = { name: 'Alex', isAdmin: false, onRoster: true, seasonLabel: 'Season 1, live' }
 const admin: ShellSession = { ...player, name: 'Will', isAdmin: true }
+const readAdmin: ShellSession = { ...player, name: 'Sam', isReadAdmin: true }
 
 function renderShell(session: ShellSession, path = '/', width = 375) {
   setViewport(width)
@@ -68,6 +69,14 @@ describe('Shell at phone width (375)', () => {
     renderShell(admin)
     await user.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByText('Admin only')).toBeInTheDocument()
+  })
+
+  it('lists the admin links without Fix it and CSV in the phone menu of a read-only admin', async () => {
+    const user = userEvent.setup()
+    renderShell(readAdmin)
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    const menu = screen.getByRole('navigation', { name: 'Menu' })
+    expect(within(menu).getAllByRole('link').map((a) => a.textContent)).toEqual([...labels(playerNav(true)), ...labels(adminNav(false))])
   })
 
   it('has no admin links, group or bar for a non-admin', async () => {
@@ -139,6 +148,16 @@ describe('Shell at desktop width (1280)', () => {
     const bar = screen.getByRole('navigation', { name: 'Admin' })
     expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(labels(ADMIN_NAV))
     expect(screen.getByText('Admin', { selector: '.tag' })).toHaveClass('adm')
+  })
+
+  it('shows a read-only admin the admin bar without Fix it and CSV, tagged Read-only admin', () => {
+    renderShell(readAdmin, '/', 1280)
+    const bar = screen.getByRole('navigation', { name: 'Admin' })
+    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(labels(adminNav(false)))
+    expect(within(bar).queryByRole('link', { name: 'Fix it' })).toBeNull()
+    expect(within(bar).queryByRole('link', { name: 'CSV' })).toBeNull()
+    expect(screen.getByText('Read-only admin', { selector: '.tag' })).toHaveClass('adm')
+    expect(screen.queryByText('Admin', { selector: '.tag' })).toBeNull()
   })
 
   it('marks the current page, and a game page marks Pairings', () => {

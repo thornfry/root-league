@@ -69,6 +69,27 @@ it('edits labels, toggles Admin, and requires confirmation before removing', asy
   await waitFor(() => expect(screen.queryByText(initial.discord_id)).not.toBeInTheDocument())
 })
 
+it('makes and unmakes a read-only admin, and offers it only on rows that are not full admins', async () => {
+  const fake = setup()
+  const baseRpc = fake.rpc.getMockImplementation()!
+  const rows: (typeof initial & { is_read_admin?: boolean })[] = [initial, { ...initial, discord_id: '100000000000000002', label: 'Sam', is_admin: false, is_read_admin: false }]
+  const order = vi.fn().mockImplementation(() => ({ order: vi.fn(async () => ({ data: rows, error: null })) }))
+  h.db = { ...fake.db, from: vi.fn(() => ({ select: vi.fn(() => ({ order })) })) }
+  fake.rpc.mockImplementation(async (name: string, ...args: unknown[]) => {
+    const values = args[0] as { p_discord_id?: string; p_is_read_admin?: boolean } | undefined
+    if (name !== 'whitelist_set_read_admin') return baseRpc(name)
+    if (name === 'whitelist_set_read_admin') rows[1] = { ...rows[1]!, is_read_admin: values!.p_is_read_admin! }
+    return { data: {}, error: null }
+  })
+  renderApp('/admin/whitelist')
+  const user = userEvent.setup({ delay: null })
+  expect(await screen.findAllByRole('button', { name: 'Make read-only admin' })).toHaveLength(1)
+  await user.click(screen.getByRole('button', { name: 'Make read-only admin' }))
+  expect(fake.rpc).toHaveBeenCalledWith('whitelist_set_read_admin', { p_discord_id: '100000000000000002', p_is_read_admin: true })
+  await user.click(await screen.findByRole('button', { name: 'Remove read-only admin' }))
+  expect(fake.rpc).toHaveBeenCalledWith('whitelist_set_read_admin', { p_discord_id: '100000000000000002', p_is_read_admin: false })
+})
+
 it('shows server refusal on add and does not clear the input', async () => {
   const fake = setup()
   const base = fake.rpc.getMockImplementation()!

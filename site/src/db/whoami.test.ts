@@ -19,6 +19,13 @@ describe('parseWhoami', () => {
     expect(parseWhoami({ signed_in: true, whitelisted: false, is_admin: true }).isAdmin).toBe(false)
   })
 
+  it('reads a read-only admin as able to view the admin screens but not a full admin', () => {
+    const me = parseWhoami({ signed_in: true, whitelisted: true, is_admin: false, is_read_admin: true, roles: ['viewer', 'read_admin'] })
+    expect(me).toMatchObject({ isAdmin: false, isReadAdmin: true, canViewAdmin: true })
+    expect(parseWhoami({ signed_in: true, whitelisted: false, is_read_admin: true })).toMatchObject({ isReadAdmin: false, canViewAdmin: false })
+    expect(parseWhoami({ signed_in: true, whitelisted: true, is_admin: true })).toMatchObject({ isReadAdmin: false, canViewAdmin: true })
+  })
+
   it('reads nothing, an array or junk as signed out', () => {
     for (const bad of [null, [], 'x', 3]) {
       expect(parseWhoami(bad)).toMatchObject({ signedIn: false, whitelisted: false, isAdmin: false, roles: [] })
