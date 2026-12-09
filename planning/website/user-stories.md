@@ -4,7 +4,7 @@ The user stories for the league website, refined from Will's eleven flows and a 
 
 ## Roles and words used
 
-**Roles.** Four app roles, held by the app and assigned by the admin ([decision 17](decisions.md#17-permissions-come-from-four-app-roles)).
+**Roles.** Four app roles, plus the read-only admin of decision 60, held by the app and assigned by the admin ([decision 17](decisions.md#17-permissions-come-from-four-app-roles)).
 
 | Role | Who | Gets |
 |---|---|---|
@@ -12,6 +12,7 @@ The user stories for the league website, refined from Will's eleven flows and a 
 | Viewer | Signed in with a whitelisted Discord ID | Read everything, pick'ems, Join league |
 | Prospect | Clicked Join league; on the league list or the waitlist before the season starts | Viewer rights, plus their own ranked list |
 | League player | On the league list when the admin started the season | Prospect rights while lists are open, plus entering results for their own games |
+| Read-only admin | Named by an admin on the whitelist | Opens the admin screens and reads them, never more than a player sees of picks and ranked lists before lock; changes nothing, and has no Fix it or CSV ([decision 60](decisions.md#60-a-read-only-admin-sees-admin-screens-but-changes-nothing)) |
 | Admin | Will only for now; more can be assigned later | Everything, including Fix it |
 
 **Words.**
