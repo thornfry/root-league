@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { configure, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
-import { makeFakeDb, adminJson, viewerJson } from '../../test-support/fakeDb'
+import { makeFakeDb, adminJson, readAdminJson, viewerJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 
 configure({ asyncUtilTimeout: 10_000 })
@@ -83,4 +83,12 @@ it('keeps a non-admin out', async () => {
   await screen.findByRole('link', { name: 'Pairings' })
   expect(screen.queryByRole('heading', { name: "Pick'em report" })).toBeNull()
   expect(f.selects.picks).toBeUndefined()
+})
+
+it('shows a read-only admin the report with the notice', async () => {
+  setup(readAdminJson())
+  renderApp('/admin/pickems')
+  await screen.findByText('Table 1')
+  expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeInTheDocument()
+  expect(cell('Alex', 1)).toHaveTextContent('71%')
 })

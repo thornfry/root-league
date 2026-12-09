@@ -5,6 +5,7 @@ import { pairingsQuery, type LeagueGame } from '../../db/games'
 import { fetchReportPicks, pickShares } from '../../db/pickReport'
 import { findFaction } from '../../data/factions'
 import { Alert, Card, FactionSeal, Icon, Segmented, Tag, type FactionCode } from '../../ui'
+import { ReadOnlyNotice } from './ReadOnlyNotice'
 import { GameStatus } from '../player/Pairings'
 import '../player/pairings.css'
 import './PickemReport.css'
@@ -31,6 +32,7 @@ export function PickemReport() {
   const count = (f: ReportFilter) => games.filter(g => f === 'All' || (f === 'Open') === isOpen(g)).length
   return <div className="stack18 pairings-view pickem-report">
     {title}
+    <ReadOnlyNotice />
     <div className="report-controls">
       <Segmented label="Filter tables" fit options={(['All', 'Open', 'Done'] as const).map(f => ({ value: f, label: f, count: count(f) }))} value={filter} onChange={setFilter} />
       <p className="report-legend"><span className="swatch" aria-hidden="true" /> Backed to win <span className="legend-win"><Icon name="crown" size={16} /> Winner</span></p>

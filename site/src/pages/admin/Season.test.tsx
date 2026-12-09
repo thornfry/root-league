@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { makeFakeDb, adminJson } from '../../test-support/fakeDb'
+import { makeFakeDb, adminJson, readAdminJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 import { FACTIONS } from '../../data/factions'
 import { localDateTime } from './Season'
@@ -9,9 +9,9 @@ import { localDateTime } from './Season'
 const h = vi.hoisted(() => ({ db: null as unknown }))
 vi.mock('../../db/client', () => ({ getSupabase: () => h.db, isConfigured: () => true }))
 
-function setup(over = {}) {
+function setup(over = {}, persona = adminJson()) {
   let season = { id: 'season-1', name: 'Season 1', capacity: 12, games_each: 4, maps: ['Autumn', 'Winter', 'Lake', 'Mountain'], faction_pool: FACTIONS.map((f) => f.code), min_list_length: 4, lists_lock_at: '2026-12-12T18:30:00.000Z', started_at: null, ...over }
-  const fake = makeFakeDb({ whoami: adminJson() })
+  const fake = makeFakeDb({ whoami: persona })
   const rpc = vi.fn(async (name: string, args?: Record<string, unknown>): Promise<{ data: unknown; error: { message: string } | null }> => {
     if (name === 'season_save') return { data: season, error: null }
     if (name === 'season_unlock_lists') { season = { ...season, lists_lock_at: null } as unknown as typeof season; return { data: season, error: null } }
@@ -119,4 +119,12 @@ it('unlocks locked lists after a confirmation and clears the lock date', async (
   await screen.findByRole('button', { name: 'Lock lists now' })
   expect(rpc).toHaveBeenCalledWith('season_unlock_lists', { p_season_id: 'season-1' })
   expect(screen.getByLabelText('Lists lock date and time')).toHaveValue('')
+})
+
+it('shows a read-only admin the settings disabled, with no save, create or lock buttons', async () => {
+  setup({}, readAdminJson())
+  expect(await ready()).toBeDisabled()
+  expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeInTheDocument()
+  for (const name of ['Save season', 'Create season', 'Lock lists now', 'Unlock lists']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('New season name')).not.toBeInTheDocument()
 })

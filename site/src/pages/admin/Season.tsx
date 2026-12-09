@@ -6,7 +6,9 @@ import type { Database } from '../../db/types'
 import { FACTIONS } from '../../data/factions'
 import { CAPACITIES, getLayout, isCapacity, MAX_MAPS, TEN_WITH_THREE_REASON, VALID_GAMES_EACH } from '../../data/valid-pairs'
 import { Alert, Button, ButtonLink, Card, Field, FactionSeal, Tag, type FactionCode } from '../../ui'
+import { useCanEdit } from '../../auth/session'
 import { LockListsToggle } from './LockListsToggle'
+import { ReadOnlyNotice } from './ReadOnlyNotice'
 
 import './Season.css'
 
@@ -30,18 +32,21 @@ export function Season() {
       return data
     },
   })
+  const canEdit = useCanEdit()
   const refresh = async () => { await client.invalidateQueries() }
   return <>
     <div className="kicker">Admin</div>
     <h1 className="disp h1s">Season</h1>
+    <ReadOnlyNotice />
     {query.isPending ? <p role="status">Loading season</p> : query.isError ? <Alert tone="bad">{query.error.message}</Alert> : <>
       {query.data ? <SeasonForm key={query.data.id} season={query.data} asOf={query.dataUpdatedAt} refresh={refresh} /> : <Alert tone="info">No current season. Create one to set it up.</Alert>}
-      <CreateSeason refresh={refresh} />
+      {canEdit && <CreateSeason refresh={refresh} />}
     </>}
   </>
 }
 
 function SeasonForm({ season, asOf, refresh }: { season: SeasonRow; asOf: number; refresh: () => Promise<void> }) {
+  const canEdit = useCanEdit()
   const [name, setName] = useState(season.name)
   const [capacity, setCapacity] = useState(season.capacity?.toString() ?? '')
   const [games, setGames] = useState(season.games_each?.toString() ?? '')
@@ -92,6 +97,7 @@ function SeasonForm({ season, asOf, refresh }: { season: SeasonRow; asOf: number
 
   return <div className="season-layout">
     <Card pad={20}><form className="stack18" onSubmit={save}>
+      <fieldset disabled={!canEdit} className="season-readonly">
       <Field label="Season name" value={name} required onChange={(e) => setName(e.target.value)} />
       <fieldset disabled={live || busy}><legend>Capacity</legend><div className="row">
         {CAPACITIES.map((value) => <label className="rad" key={value}><input type="radio" name="capacity" value={value} checked={cap === value} onChange={() => {
@@ -119,8 +125,9 @@ function SeasonForm({ season, asOf, refresh }: { season: SeasonRow; asOf: number
       </div><p className="muted">{pool.length} of {FACTIONS.length} in the pool. Removing a ranked faction flags affected lists for attention.</p></fieldset>
       <Field label="Minimum list length" type="number" min={1} max={pool.length || undefined} value={minimum} onChange={(e) => setMinimum(e.target.value)} />
       <Field label="Lists lock date and time" type="datetime-local" step={1} value={lock} onChange={(e) => setLock(e.target.value)} hint={`Your time zone is ${zone}. Everyone sees their local time; the date is stored in UTC.`} />
-      {!live && <div className="row"><LockListsToggle seasonId={season.id} locked={listsLocked} onChanged={(changed, nowLocked) => { setLock(localDateTime(changed.lists_lock_at)); setForced(nowLocked) }} /><span className="muted">{listsLocked ? 'Lists are locked. Unlock to let players edit again.' : 'Locks lists immediately, without waiting for the date.'}</span></div>}
-      <div className="row"><Button type="submit" variant="pri" disabled={busy || (uneven && !ack)}>{busy ? 'Saving' : 'Save season'}</Button><ButtonLink to="/admin/start">Start season</ButtonLink></div>
+      </fieldset>
+      {canEdit && !live && <div className="row"><LockListsToggle seasonId={season.id} locked={listsLocked} onChanged={(changed, nowLocked) => { setLock(localDateTime(changed.lists_lock_at)); setForced(nowLocked) }} /><span className="muted">{listsLocked ? 'Lists are locked. Unlock to let players edit again.' : 'Locks lists immediately, without waiting for the date.'}</span></div>}
+      <div className="row">{canEdit && <Button type="submit" variant="pri" disabled={busy || (uneven && !ack)}>{busy ? 'Saving' : 'Save season'}</Button>}<ButtonLink to="/admin/start">Start season</ButtonLink></div>
       {error && <Alert tone="bad">{error}</Alert>}
       {saved && <p role="status">Season saved.</p>}
     </form></Card>
@@ -136,7 +143,7 @@ function SeasonForm({ season, asOf, refresh }: { season: SeasonRow; asOf: number
         <label className="chk"><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />I acknowledge the uneven meetings. Use it anyway.</label>
       </Alert>}
     </div></Card>
-    <Alert tone="info">Capacity, games each and map count {live ? 'are locked now the season has started' : 'lock when the season starts'}. Use <Link to="/admin/fixit">Fix it</Link> after start.</Alert></div>
+    <Alert tone="info">Capacity, games each and map count {live ? 'are locked now the season has started' : 'lock when the season starts'}. Use {canEdit ? <Link to="/admin/fixit">Fix it</Link> : 'Fix it'} after start.</Alert></div>
   </div>
 }
 

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { makeFakeDb, adminJson } from '../../test-support/fakeDb'
+import { makeFakeDb, adminJson, readAdminJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 import { FACTIONS } from '../../data/factions'
 import { buildDraft } from '../../pairing/draft'
@@ -13,8 +13,8 @@ const pool = FACTIONS.map(f => f.code)
 function data(): StartData {
   return { season: { id: 's', capacity: 8, games_each: 2, maps: ['Autumn', 'Winter'], faction_pool: pool, min_list_length: 2, seed: 'test' }, stage: 'locked', roster: Array.from({ length: 8 }, (_, i) => ({ person_id: `p${i}`, display_name: `Player ${i}`, list: 'league', list_in: true, list_flagged: false, ranked_factions: pool })) } as StartData
 }
-function setup(d = data()) {
-  const fake = makeFakeDb({ whoami: adminJson() })
+function setup(d = data(), persona = adminJson()) {
+  const fake = makeFakeDb({ whoami: persona })
   const from = vi.fn((table: string) => {
     const answer = { data: table === 'seasons' ? d.season : table === 'season_stage' ? { stage: d.stage } : d.roster, error: null }
     const chain = { select: () => chain, eq: () => chain, order: async () => answer, single: async () => answer, maybeSingle: async () => answer }
@@ -82,4 +82,13 @@ it('names blocking players and tables without offering publication', async () =>
   expect(screen.getByText(/^Tables:/)).toHaveTextContent(/\d/)
   expect(screen.queryByRole('button', { name: 'Publish pairings' })).not.toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Edit a list on Fix it' })).toHaveAttribute('href', '/admin/fixit')
+})
+
+it('lets a read-only admin draft but not publish or lock', async () => {
+  const { user } = setup(data(), readAdminJson())
+  await user.click(await screen.findByRole('button', { name: 'Assign factions' }, { timeout: 10000 }))
+  await screen.findByText('All hard rules met.')
+  expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Publish pairings' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Unlock lists|Lock lists now/ })).not.toBeInTheDocument()
 })

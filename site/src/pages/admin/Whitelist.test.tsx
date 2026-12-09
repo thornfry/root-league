@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { adminJson, makeFakeDb, viewerJson } from '../../test-support/fakeDb'
+import { adminJson, makeFakeDb, readAdminJson, viewerJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 
 // Parallel build agents share this machine; allow the real route and auth queries to settle.
@@ -12,8 +12,8 @@ const h = vi.hoisted(() => ({ db: null as unknown }))
 vi.mock('../../db/client', () => ({ getSupabase: () => h.db, isConfigured: () => true }))
 
 const initial = { discord_id: '100000000000000001', label: 'Will', is_admin: true, added_at: '2026-11-26T12:00:00Z', added_by: null, added_person: { display_name: 'Will' } }
-function setup() {
-  const fake = makeFakeDb({ whoami: adminJson() })
+function setup(persona = adminJson()) {
+  const fake = makeFakeDb({ whoami: persona })
   let rows = [initial]
   const baseRpc = fake.rpc.getMockImplementation()!
   fake.rpc.mockImplementation(async (name: string, ...args: unknown[]) => {
@@ -119,4 +119,14 @@ it('keeps the confirmation open when the server protects the last admin', async 
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove' }))
   expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('Cannot remove the last admin')
   expect(screen.getByText(initial.discord_id)).toBeVisible()
+})
+
+it('shows a read-only admin the table and tags but no write controls', async () => {
+  setup(readAdminJson())
+  renderApp('/admin/whitelist')
+  expect(await screen.findByText('100000000000000001')).toBeVisible()
+  expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeVisible()
+  expect(within(screen.getByRole('table')).getAllByText('Admin')).toHaveLength(2)
+  for (const name of ['Add', 'Check rows', 'Add the valid rows', 'Make admin', 'Remove admin', 'Make read-only admin', 'Edit label', 'Remove']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Or paste many/)).not.toBeInTheDocument()
 })

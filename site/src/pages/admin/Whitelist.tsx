@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { useSession } from '../../auth/session'
+import { useCanEdit, useSession } from '../../auth/session'
 import { changeWhitelist, listWhitelist, parseInvites, type WhitelistChange, type WhitelistEntry } from '../../db/whitelist'
 import { Alert, Button, Card, Field, Modal, Tag, useToast } from '../../ui'
+import { ReadOnlyNotice } from './ReadOnlyNotice'
 import './whitelist.css'
 
 type Dialog = { kind: 'label' | 'remove'; entry: WhitelistEntry }
@@ -11,6 +12,7 @@ type Dialog = { kind: 'label' | 'remove'; entry: WhitelistEntry }
 export function Whitelist() {
   const queryClient = useQueryClient()
   const session = useSession()
+  const canEdit = useCanEdit()
   const toast = useToast()
   const list = useQuery({ queryKey: ['whitelist'], queryFn: listWhitelist })
   const [id, setId] = useState('')
@@ -51,7 +53,8 @@ export function Whitelist() {
 
   return <>
     <header className="stack8"><div className="kicker">Admin</div><h1 className="disp h1s">Whitelist</h1></header>
-    <Card pad={20}>
+    <ReadOnlyNotice />
+    {canEdit && <Card pad={20}>
       <div className="stack18">
         <h2 className="disp h2b">Add people</h2>
         <form className="stack18" onSubmit={(event) => { event.preventDefault(); save({ kind: 'add', id, label }) }}>
@@ -72,7 +75,7 @@ export function Whitelist() {
         </div>
         <span className="muted">All rows must be valid. If any row needs fixing, nothing is added.</span>
       </div>
-    </Card>
+    </Card>}
     {list.isPending ? <p role="status">Loading whitelist…</p> : null}
     {list.isError ? <Alert tone="bad">{list.error.message} <Button onClick={() => void list.refetch()}>Try again</Button></Alert> : null}
     {list.data ? <Card className="whitelist-table-wrap"><table className="whitelist-table">
@@ -80,10 +83,10 @@ export function Whitelist() {
       <thead><tr><th scope="col">Discord user ID</th><th scope="col">Admin</th><th scope="col">Added by</th><th scope="col">Added</th><th scope="col"><span className="sr">Actions</span></th></tr></thead>
       <tbody>{rows.map((row) => <tr key={row.discord_id}>
         <td data-label="Discord user ID"><span className="num">{row.discord_id}</span> {row.label}</td>
-        <td data-label="Admin"><div className="row">{row.is_admin ? <Tag tone="adm">Admin</Tag> : null}{row.is_read_admin ? <Tag tone="adm">Read-only admin</Tag> : null}<Button size="sm" variant="ghost" disabled={busy} onClick={() => save({ kind: 'admin', id: row.discord_id, admin: !row.is_admin })}>{row.is_admin ? 'Remove admin' : 'Make admin'}</Button>{row.is_admin ? null : <Button size="sm" variant="ghost" disabled={busy} onClick={() => save({ kind: 'read_admin', id: row.discord_id, readAdmin: !row.is_read_admin })}>{row.is_read_admin ? 'Remove read-only admin' : 'Make read-only admin'}</Button>}</div></td>
+        <td data-label="Admin"><div className="row">{row.is_admin ? <Tag tone="adm">Admin</Tag> : null}{row.is_read_admin ? <Tag tone="adm">Read-only admin</Tag> : null}{canEdit && <Button size="sm" variant="ghost" disabled={busy} onClick={() => save({ kind: 'admin', id: row.discord_id, admin: !row.is_admin })}>{row.is_admin ? 'Remove admin' : 'Make admin'}</Button>}{canEdit && !row.is_admin ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => save({ kind: 'read_admin', id: row.discord_id, readAdmin: !row.is_read_admin })}>{row.is_read_admin ? 'Remove read-only admin' : 'Make read-only admin'}</Button> : null}</div></td>
         <td data-label="Added by" className="muted">{row.added_by_name}</td>
         <td data-label="Added" className="muted"><time dateTime={row.added_at}>{new Date(row.added_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</time></td>
-        <td><div className="row"><Button size="sm" variant="ghost" disabled={busy} onClick={() => openDialog('label', row)}>Edit label</Button><Button size="sm" variant="ghost-danger" disabled={busy} onClick={() => openDialog('remove', row)}>Remove</Button></div></td>
+        <td>{canEdit && <div className="row"><Button size="sm" variant="ghost" disabled={busy} onClick={() => openDialog('label', row)}>Edit label</Button><Button size="sm" variant="ghost-danger" disabled={busy} onClick={() => openDialog('remove', row)}>Remove</Button></div>}</td>
       </tr>)}</tbody>
     </table>{!rows.length ? <p className="p20">No invited accounts yet.</p> : null}</Card> : null}
     <Card pad={20}><div className="stack">
@@ -92,11 +95,11 @@ export function Whitelist() {
       <span className="muted">Players can copy their own ID from the sign-in page.</span>
     </div></Card>
     <Alert tone="warn">Removing an entry cuts access at once. Their roster entry and list stay until you remove them on <Link to="/admin/roster">Roster</Link>.</Alert>
-    <Modal open={dialog !== null} title={dialog?.kind === 'label' ? 'Edit label' : 'Remove from the whitelist?'} onClose={closeDialog} actions={<>
+    {canEdit && <Modal open={dialog !== null} title={dialog?.kind === 'label' ? 'Edit label' : 'Remove from the whitelist?'} onClose={closeDialog} actions={<>
       <Button variant={dialog?.kind === 'remove' ? 'danger' : 'pri'} disabled={busy} onClick={() => { if (dialog) save(dialog.kind === 'remove' ? { kind: 'remove', id: dialog.entry.discord_id } : { kind: 'label', id: dialog.entry.discord_id, label: editLabel }) }}>{dialog?.kind === 'remove' ? 'Remove' : 'Save'}</Button>
       <Button disabled={busy} onClick={closeDialog}>Cancel</Button>
     </>}>
       <div className="stack">{dialog?.kind === 'label' ? <Field label="Name label" value={editLabel} onChange={(event) => setEditLabel(event.target.value)} /> : <p>{dialog?.entry.label || dialog?.entry.discord_id} loses access at once, even in an open session. Their roster entry and list stay.</p>}{dialog ? error : null}</div>
-    </Modal>
+    </Modal>}
   </>
 }

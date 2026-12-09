@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useCanEdit } from '../../auth/session'
 import { getSupabase } from '../../db/client'
 import type { Database } from '../../db/types'
 import { Alert, Button, ConfirmModal } from '../../ui'
@@ -12,6 +13,7 @@ type SeasonRow = Database['public']['Tables']['seasons']['Row']
  */
 export function LockListsToggle({ seasonId, locked, onChanged }: { seasonId: string; locked: boolean; onChanged?: (season: SeasonRow, locked: boolean) => void }) {
   const client = useQueryClient()
+  const canEdit = useCanEdit()
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -30,6 +32,7 @@ export function LockListsToggle({ seasonId, locked, onChanged }: { seasonId: str
       setError(failure instanceof Error ? failure.message : 'Could not change the lists.')
     } finally { setBusy(false) }
   }
+  if (!canEdit) return null
   return <>
     <Button type="button" icon="lock" disabled={busy} onClick={() => setAsking(true)}>{locked ? 'Unlock lists' : 'Lock lists now'}</Button>
     {error && <Alert tone="bad">{error}</Alert>}

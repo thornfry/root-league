@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
-import { configure, screen } from '@testing-library/react'
+import { configure, screen, within } from '@testing-library/react'
 import { vi } from 'vitest'
-import { adminJson, makeFakeDb } from '../../test-support/fakeDb'
+import { adminJson, makeFakeDb, readAdminJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 
 configure({ asyncUtilTimeout: 10_000 })
@@ -10,8 +10,8 @@ vi.setConfig({ testTimeout: 30_000 })
 const h = vi.hoisted(() => ({ db: null as unknown }))
 vi.mock('../../db/client', () => ({ getSupabase: () => h.db, isConfigured: () => true }))
 
-function setup(picks: { game_id: string }[]) {
-  const auth = makeFakeDb({ whoami: adminJson() })
+function setup(picks: { game_id: string }[], persona = adminJson()) {
+  const auth = makeFakeDb({ whoami: persona })
   const seats = (id: string) => ['cats', 'birds', 'otters', 'WA'].map((faction, i) => ({ game_id: id, seat: i + 1, faction, person_id: `p${i}`, people: { display_name: `P${i}` } }))
   const rows: Record<string, unknown> = {
     seasons: { id: 's', maps: ['Autumn'], name: 'Season' }, season_stage: { stage: 'live' },
@@ -41,4 +41,13 @@ it('says no picks to review when there are none, with no link', async () => {
   renderApp('/admin')
   expect(await screen.findByText('0 picks to review')).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Open Fix it' })).not.toBeInTheDocument()
+})
+
+it('hides Fix it and CSV links from a read-only admin', async () => {
+  setup([{ game_id: 'g2' }], readAdminJson())
+  renderApp('/admin')
+  expect(await screen.findByText(/1 pick to review/)).toBeInTheDocument()
+  expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeInTheDocument()
+  expect(within(screen.getByRole('navigation', { name: 'Dashboard actions' })).getByRole('link', { name: 'Disputes' })).toBeInTheDocument()
+  for (const name of ['Fix it', 'Open Fix it', 'CSV']) expect(screen.queryByRole('link', { name })).not.toBeInTheDocument()
 })
