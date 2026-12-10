@@ -55,6 +55,17 @@ supabase migration list --remote
 
 **Check** that the Local and Remote migration timestamps match. If the CLI says `--remote` is unknown, your CLI uses the linked project by default. Confirm the project reference you linked, then repeat the three commands without `--remote`. If the push errors, save the exact error with credentials removed and resolve it before proceeding. Keep `--include-seed` off, and leave database resets for local development. [Supabase migration workflow](https://supabase.com/docs/guides/local-development/cli-workflows)
 
+### After setup: migrations deploy from CI
+
+You only push migrations by hand once, during setup. After that, CI applies them. On every push to `main`, the `migrate` job in `.github/workflows/ci.yml` runs `supabase db push --remote` against the live project, once typecheck, lint and the unit tests pass. Pull requests that touch `site/supabase/migrations/` also run a dry run, which lists the migrations that would apply when the PR merges.
+
+Railway deploys the site from the same push. The migration and the deploy don't happen at the same moment, so for a short time the old site runs against the new database. A migration has to keep the old site working:
+
+- **Adding** a table, column or function is safe in one PR.
+- **Renaming or dropping** something takes two PRs. The first adds the new thing and moves the site over to it. A later PR removes the old thing, once the site that used it is gone.
+
+CI has no automatic rollback. If a migration breaks the live database, fix it with a new migration.
+
 ## 4. Verify the hosted database
 
 **Run** the query below in the hosted project's **SQL Editor**. To verify from the CLI instead, pass the same query to `supabase db query --remote --read-only`.
