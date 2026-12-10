@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import { isViewAs, type ViewAs } from '../auth/viewAs'
 import type { Db } from './client'
 import type { Json } from './types'
 
@@ -10,15 +11,17 @@ export interface Whoami {
   /** The Discord name from the sign-in, or the ID when the account has none. */
   discordName: string | null
   whitelisted: boolean
-  /** A full admin: can change things. */
+  /** A full admin: can change things. While previewing a lower role this is the previewed role's answer, so false. */
   isAdmin: boolean
-  /** A read-only admin: sees the admin screens, changes nothing. Never set together with isAdmin. */
+  /** A read-only admin: sees the admin screens, changes nothing. Never set together with isAdmin. Also true while a full admin previews it. */
   isReadAdmin: boolean
   /** Either kind of admin. Use this for who may open the admin screens. */
   canViewAdmin: boolean
   personId: string | null
   displayName: string | null
   roles: string[]
+  /** The role a real full admin is previewing (decision 61), else null. isAdmin, isReadAdmin and roles show that role. */
+  viewingAs: ViewAs | null
 }
 
 export const SIGNED_OUT: Whoami = {
@@ -32,6 +35,7 @@ export const SIGNED_OUT: Whoami = {
   personId: null,
   displayName: null,
   roles: [],
+  viewingAs: null,
 }
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null)
@@ -52,6 +56,7 @@ export function parseWhoami(json: Json | null): Whoami {
     personId: str(o.person_id),
     displayName: str(o.display_name),
     roles: Array.isArray(o.roles) ? o.roles.filter((r): r is string => typeof r === 'string') : [],
+    viewingAs: isViewAs(o.viewing_as) ? o.viewing_as : null,
   }
 }
 

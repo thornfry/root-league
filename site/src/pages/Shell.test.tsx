@@ -10,6 +10,7 @@ import { setViewport } from '../test-support/viewport'
 import { routes } from '../routes'
 import { ADMIN_NAV, adminNav, playerNav } from './nav'
 import { Placeholder } from './Placeholder'
+import type { ViewAs } from '../auth/viewAs'
 import { Shell, type ShellSession } from './Shell'
 
 const h = vi.hoisted(() => ({ db: null as unknown }))
@@ -19,12 +20,12 @@ const player: ShellSession = { name: 'Alex', isAdmin: false, onRoster: true, sea
 const admin: ShellSession = { ...player, name: 'Will', isAdmin: true }
 const readAdmin: ShellSession = { ...player, name: 'Sam', isReadAdmin: true }
 
-function renderShell(session: ShellSession, path = '/', width = 375) {
+function renderShell(session: ShellSession, path = '/', width = 375, onViewAs?: (v: ViewAs | null) => void) {
   setViewport(width)
   const router = createMemoryRouter(
     [
       {
-        element: <Shell session={session} />,
+        element: <Shell session={session} onViewAs={onViewAs} />,
         children: [
           { path: '/', element: <Placeholder title="Home" /> },
           { path: '/players', element: <Placeholder title="Standings" /> },
@@ -176,6 +177,69 @@ describe('Shell at desktop width (1280)', () => {
     renderShell(player, '/', 1280)
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
+  })
+})
+
+describe('View as', () => {
+  const previewingReadAdmin: ShellSession = { ...player, name: 'Will', isReadAdmin: true, viewingAs: 'read_admin' }
+  const previewingPlayer: ShellSession = { ...player, name: 'Will', viewingAs: 'player' }
+
+  it('shows the band with the role and Stop previewing calls setViewAs(null)', async () => {
+    const user = userEvent.setup()
+    const onViewAs = vi.fn()
+    renderShell(previewingReadAdmin, '/', 1280, onViewAs)
+    expect(screen.getByRole('status', { name: 'Preview' })).toHaveTextContent('Viewing as read-only admin')
+    await user.click(screen.getByRole('button', { name: 'Stop previewing' }))
+    expect(onViewAs).toHaveBeenCalledWith(null)
+  })
+
+  it('says player in the player preview, which has no admin bar, and shows the band on a phone', () => {
+    renderShell(previewingPlayer)
+    expect(screen.getByRole('status', { name: 'Preview' })).toHaveTextContent('Viewing as player')
+    expect(screen.queryByRole('navigation', { name: 'Admin' })).toBeNull()
+  })
+
+  it('has no band when not previewing', () => {
+    renderShell(admin, '/', 1280)
+    expect(screen.queryByRole('status', { name: 'Preview' })).toBeNull()
+  })
+
+  it('shows the control to a full admin, in the bar and in the phone menu, and changing it calls setViewAs', async () => {
+    const user = userEvent.setup()
+    const onViewAs = vi.fn()
+    renderShell(admin, '/', 1280, onViewAs)
+    const select = screen.getByRole('combobox', { name: 'View as' })
+    expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['Admin (you)', 'Read-only admin', 'Player'])
+    await user.selectOptions(select, 'Player')
+    expect(onViewAs).toHaveBeenCalledWith('player')
+  })
+
+  it('shows the control in the phone menu of a full admin', async () => {
+    const user = userEvent.setup()
+    const onViewAs = vi.fn()
+    renderShell(admin, '/', 375, onViewAs)
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'View as' }), 'Read-only admin')
+    expect(onViewAs).toHaveBeenCalledWith('read_admin')
+  })
+
+  it('keeps the control while previewing, set to the previewed role, so they can switch', async () => {
+    const user = userEvent.setup()
+    const onViewAs = vi.fn()
+    renderShell(previewingReadAdmin, '/', 1280, onViewAs)
+    const select = screen.getByRole('combobox', { name: 'View as' })
+    expect(select).toHaveValue('read_admin')
+    await user.selectOptions(select, 'Admin (you)')
+    expect(onViewAs).toHaveBeenCalledWith(null)
+  })
+
+  it('hides the control from a read-only admin and a player', async () => {
+    const user = userEvent.setup()
+    renderShell(readAdmin, '/', 1280)
+    expect(screen.queryByRole('combobox', { name: 'View as' })).toBeNull()
+    renderShell(player, '/', 375)
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(screen.queryByRole('combobox', { name: 'View as' })).toBeNull()
   })
 })
 

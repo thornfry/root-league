@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { test, expect } from './support/fixtures'
+import { signInAs } from './support/browser'
 import { anonClient, apiAs, type Db } from './support/api'
 import { SEASON_ID, withDatabase } from './support/database'
 import { identity, type CastName } from './support/people'
@@ -494,4 +495,21 @@ test('S15: after the season starts, the league player, the waitlisted prospect a
   ], clients, ctx)
 
   await sweepWrites(clients)
+})
+
+test('S15: an admin previews the read-only admin role, loses Fix it, and gets it back on Stop previewing', async ({ page }) => {
+  await signInAs(page, 'admin')
+  // On a phone the admin links and the View as control sit in the menu; on desktop they are in the bars.
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  const openMenu = async () => {
+    if (await menu.isVisible()) await menu.click()
+  }
+  await openMenu()
+  await expect(page.getByRole('link', { name: 'Fix it', exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'View as' }).selectOption({ label: 'Read-only admin' })
+  await expect(page.getByRole('status', { name: 'Preview' })).toHaveText(/Viewing as read-only admin/)
+  await expect(page.getByRole('link', { name: 'Fix it', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Stop previewing' }).click()
+  await expect(page.getByRole('status', { name: 'Preview' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Fix it', exact: true })).toBeVisible()
 })

@@ -88,10 +88,11 @@ export function AppGate() {
         name: me.displayName ?? me.discordName ?? 'Signed in',
         isAdmin: me.isAdmin,
         isReadAdmin: me.isReadAdmin,
+        viewingAs: me.viewingAs,
         // My factions is for setting lists up. Once the season is live it goes away.
         onRoster: !!membership.data?.member && membership.data.stage !== 'live',
       }
-      return <Shell session={shell} onSignOut={session.signOut} />
+      return <Shell session={shell} onSignOut={session.signOut} onViewAs={session.setViewAs} />
     }
   }
 }
