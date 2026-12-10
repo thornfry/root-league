@@ -15,6 +15,13 @@ Entries 40 to 51 come from writing the [build sequence](build.md). They are numb
 
 Entries from 52 on come from Will's click-through of the running site on 2026-11-27.
 
+## 62. Admins read pick tallies, never who picked
+
+- **Date:** 2026-12-11
+- **Context:** Previewing a read-only admin ([61](#61-admins-preview-a-role-through-a-downgrade-only-header)) showed the Pick'em report at 0% or 100% on every open game. The report read `picks` rows, and decision [60](#60-a-read-only-admin-sees-admin-screens-but-changes-nothing) hides open picks from a read-only admin, so they got only their own row. Will wants a read-only admin to see the aggregate, and wants a list of the players picked most. He is still exploring which pick views to offer, so the data should not be shaped to one screen.
+- **Decision:** A new function, `pick_tallies(p_game_ids)`, returns one row per seat: the seated player, how many picks name them first and second, and how many picks the game has. It never returns who picked. A full or read-only admin may call it, on open games too; anyone else, a full admin previewing a player included, is refused. `picks` keeps its read policy, so a read-only admin still cannot read another person's open pick row. The Pick'em report reads only the tallies. It adds a Most picked list: players ranked by first plus second picks across the tables in view (the All, Open and Done filter), first picks breaking ties, with the first, second and total counts shown.
+- **Consequence:** This amends 60: aggregate picks on open games are no longer a play secret from a read-only admin, who can see which way the crowd leans before making their own pick. With few pickers on a game, a tally can still give away a person's pick; Will accepted that. The Most picked list shows counts, which amends the design note "percentages with no counts" for the report; the per-seat cells stay percentages. Any later view built on who picked whom needs a new function and a new decision.
+
 ## 61. Admins preview a role through a downgrade-only header
 
 - **Date:** 2026-12-10
