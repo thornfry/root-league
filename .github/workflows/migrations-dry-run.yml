@@ -1,0 +1,36 @@
+name: Migrations dry run
+
+# Shows which migrations would apply to the live database if this PR merged.
+# Separate from ci.yml so pull requests don't run the web and python jobs a
+# second time (ci.yml already runs on every branch push).
+on:
+  pull_request:
+    paths:
+      - 'site/supabase/migrations/**'
+      - '.github/workflows/migrations-dry-run.yml'
+
+concurrency:
+  group: migrations-dry-run-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    # Fork PRs get no secrets, so skip them rather than fail.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: site
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - run: supabase link --project-ref zxidkklftyuqgsqvkknl
+      - run: supabase db push --remote --dry-run

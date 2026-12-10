@@ -13,7 +13,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a run on main: it may be part-way through pushing migrations.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -53,3 +54,24 @@ jobs:
         with:
           python-version: '3.14'
       - run: python3 -m unittest
+
+  # Applies new migrations to the live database. Railway deploys the site
+  # from the same push; with "Wait for CI" on, it waits for this job.
+  migrate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [web, python]
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: site
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - run: supabase link --project-ref zxidkklftyuqgsqvkknl
+      - run: supabase db push --remote
+      - run: supabase migration list --remote
