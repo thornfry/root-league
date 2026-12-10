@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import '../ui/styles.css'
+import type { ViewAs } from '../auth/viewAs'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { Tag } from '../ui/Tag'
@@ -31,6 +32,8 @@ export interface ShellSession {
   isAdmin: boolean
   /** A read-only admin: sees the admin screens, changes nothing. */
   isReadAdmin?: boolean
+  /** The role a full admin is previewing, or null/absent. While set, isAdmin and isReadAdmin describe that role. */
+  viewingAs?: ViewAs | null
   /** Whether the menu shows My factions: the person is on the roster and the season has not started. */
   onRoster: boolean
   /** Shown in the desktop bar, such as "Season 1, live". */
@@ -56,7 +59,40 @@ function NavLinks({ items, pathname }: { items: NavItem[]; pathname: string }) {
   })
 }
 
-function DesktopHeader({ session, pathname, onSignOut }: { session: ShellSession; pathname: string; onSignOut?: () => void }) {
+const VIEW_AS_LABEL: Record<ViewAs, string> = { read_admin: 'read-only admin', player: 'player' }
+
+/** Only a real full admin may preview. While previewing, isAdmin is false, so the preview itself counts. */
+const canPreview = (session: ShellSession) => session.isAdmin || (session.viewingAs ?? null) !== null
+
+function ViewAsSelect({ session, onViewAs }: { session: ShellSession; onViewAs?: (v: ViewAs | null) => void }) {
+  if (!canPreview(session)) return null
+  return (
+    <label className="viewas">
+      <span>View as</span>
+      <select value={session.viewingAs ?? ''} onChange={(e) => onViewAs?.(e.target.value === '' ? null : (e.target.value as ViewAs))}>
+        <option value="">Admin (you)</option>
+        <option value="read_admin">Read-only admin</option>
+        <option value="player">Player</option>
+      </select>
+    </label>
+  )
+}
+
+/** Across the top of every page while previewing, with the way out. The player preview has no admin bar, so this is it. */
+function PreviewBand({ viewingAs, onViewAs }: { viewingAs: ViewAs; onViewAs?: (v: ViewAs | null) => void }) {
+  return (
+    <div className="preview-band" role="status" aria-label="Preview">
+      <span>Viewing as {VIEW_AS_LABEL[viewingAs]}</span>
+      <Button size="sm" className="band-btn" onClick={() => onViewAs?.(null)}>
+        Stop previewing
+      </Button>
+    </div>
+  )
+}
+
+type OnViewAs = (v: ViewAs | null) => void
+
+function DesktopHeader({ session, pathname, onSignOut, onViewAs }: { session: ShellSession; pathname: string; onSignOut?: () => void; onViewAs?: OnViewAs }) {
   return (
     <header>
       <div className="band">
@@ -84,6 +120,7 @@ function DesktopHeader({ session, pathname, onSignOut }: { session: ShellSession
             <nav aria-label="Admin">
               <NavLinks items={adminNav(session.isAdmin)} pathname={pathname} />
             </nav>
+            <ViewAsSelect session={session} onViewAs={onViewAs} />
           </div>
         </div>
       ) : null}
@@ -111,7 +148,7 @@ function PhoneHeader({ open, onToggle }: { open: boolean; onToggle: () => void }
   )
 }
 
-function MenuPanel({ session, pathname, onSignOut }: { session: ShellSession; pathname: string; onSignOut?: () => void }) {
+function MenuPanel({ session, pathname, onSignOut, onViewAs }: { session: ShellSession; pathname: string; onSignOut?: () => void; onViewAs?: OnViewAs }) {
   const link = (item: NavItem) => (
     <Link key={item.to} to={item.to} className={isActive(item, pathname) ? 'mlink on' : 'mlink'}>
       {item.label}
@@ -126,6 +163,7 @@ function MenuPanel({ session, pathname, onSignOut }: { session: ShellSession; pa
           {adminNav(session.isAdmin).map(link)}
         </div>
       ) : null}
+      <ViewAsSelect session={session} onViewAs={onViewAs} />
       <Button onClick={onSignOut}>Sign out</Button>
     </nav>
   )
@@ -135,7 +173,7 @@ function MenuPanel({ session, pathname, onSignOut }: { session: ShellSession; pa
  * The frame around every signed-in page: the header band with the phone menu or the desktop bar, the admin
  * bar for an admin only, and the page itself through the router outlet. It reads no data: the session comes in.
  */
-export function Shell({ session, onSignOut }: { session: ShellSession; onSignOut?: () => void }) {
+export function Shell({ session, onSignOut, onViewAs }: { session: ShellSession; onSignOut?: () => void; onViewAs?: OnViewAs }) {
   const isDesktop = useIsDesktop()
   const { pathname, key } = useLocation()
   // The menu closes on its own when the route changes, because it remembers which location opened it.
@@ -148,13 +186,14 @@ export function Shell({ session, onSignOut }: { session: ShellSession; onSignOut
         <a className="sr" href="#main">
           Skip to content
         </a>
+        {session.viewingAs ? <PreviewBand viewingAs={session.viewingAs} onViewAs={onViewAs} /> : null}
         {isDesktop ? (
-          <DesktopHeader session={session} pathname={pathname} onSignOut={onSignOut} />
+          <DesktopHeader session={session} pathname={pathname} onSignOut={onSignOut} onViewAs={onViewAs} />
         ) : (
           <PhoneHeader open={menuOpen} onToggle={() => setOpenedAt(menuOpen ? null : key)} />
         )}
         {menuOpen ? (
-          <MenuPanel session={session} pathname={pathname} onSignOut={onSignOut} />
+          <MenuPanel session={session} pathname={pathname} onSignOut={onSignOut} onViewAs={onViewAs} />
         ) : (
           <main id="main" className="page">
             <Outlet />

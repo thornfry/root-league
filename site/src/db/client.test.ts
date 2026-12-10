@@ -33,10 +33,10 @@ describe('the Supabase client', () => {
     const key = 'placeholder-anon-key'
     vi.stubEnv('VITE_SUPABASE_URL', url)
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', key)
-    const { isConfigured, getSupabase } = await import('./client')
+    const { isConfigured, getSupabase, viewAsFetch } = await import('./client')
     expect(isConfigured()).toBe(true)
     expect(getSupabase()).toBe(client)
     expect(getSupabase()).toBe(client)
-    expect(createClient).toHaveBeenCalledExactlyOnceWith(url, key, { auth: { flowType: 'pkce' } })
+    expect(createClient).toHaveBeenCalledExactlyOnceWith(url, key, { auth: { flowType: 'pkce' }, global: { fetch: viewAsFetch } })
   })
 })

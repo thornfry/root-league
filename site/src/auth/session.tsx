@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { getSupabase } from '../db/client'
+import { getViewAs, setViewAsStore, type ViewAs } from './viewAs'
 import { SIGNED_OUT, whoamiQuery, type Whoami } from '../db/whoami'
 
 /**
@@ -19,6 +20,8 @@ export type SessionValue = SessionState & {
   signOut: () => Promise<void>
   /** Ask the database again who this is. A whitelist change then takes effect with no new sign-in. */
   refresh: () => Promise<void>
+  /** A full admin previews a lower role, or stops with null. Clears every cached answer, so none from the old role stays. */
+  setViewAs: (role: ViewAs | null) => Promise<void>
 }
 
 const SessionContext = createContext<SessionValue | null>(null)
@@ -59,6 +62,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await queryClient.invalidateQueries({ queryKey: ['whoami'] })
   }, [queryClient])
 
+  const refetchWho = who.refetch
+  const setViewAs = useCallback(
+    async (role: ViewAs | null) => {
+      setViewAsStore(role)
+      queryClient.clear()
+      await refetchWho()
+    },
+    [queryClient, refetchWho],
+  )
+
+  // A preview the database no longer honours (the person is not a full admin any more) must not linger.
+  const answered = who.data !== undefined
+  const viewingAs = who.data?.viewingAs ?? null
+  useEffect(() => {
+    if (answered && viewingAs === null && getViewAs() !== null) {
+      setViewAsStore(null)
+      queryClient.clear()
+    }
+  }, [answered, viewingAs, queryClient])
+
   const state = useMemo<SessionState>(() => {
     if (auth === undefined) return { status: 'loading' }
     if (auth === null) return { status: 'signed-out', whoami: SIGNED_OUT }
@@ -68,7 +91,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return { status: who.data.whitelisted ? 'in' : 'not-invited', whoami: who.data }
   }, [auth, who.data, who.isError, who.error])
 
-  const value = useMemo<SessionValue>(() => ({ ...state, signOut, refresh }), [state, signOut, refresh])
+  const value = useMemo<SessionValue>(() => ({ ...state, signOut, refresh, setViewAs }), [state, signOut, refresh, setViewAs])
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
 

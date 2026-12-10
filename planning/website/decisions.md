@@ -15,6 +15,13 @@ Entries 40 to 51 come from writing the [build sequence](build.md). They are numb
 
 Entries from 52 on come from Will's click-through of the running site on 2026-11-27.
 
+## 61. Admins preview a role through a downgrade-only header
+
+- **Date:** 2026-12-10
+- **Context:** Will wants to see the site as a read-only admin or as a player sees it, without a second account. Decision [60](#60-a-read-only-admin-sees-admin-screens-but-changes-nothing) added the read-only role, and the rules for what each role sees live in the database.
+- **Decision:** A full admin can view the site as a read-only admin or as a player. It is still them, with their own picks, list and seat, and the admin powers removed. The client sends the request header `x-view-as` (`read_admin` or `player`), kept in sessionStorage until they stop or close the tab. `app.view_as()` reads the header and returns null for anything else. `app.is_admin()` also requires it to be null, and `app.is_admin_reader()` also requires it not to be `player`. So the header can only remove rights, and anyone can send it and gain nothing. `whoami` reports the previewed role plus `viewing_as`, which is set only for a real full admin.
+- **Consequence:** Any new privilege check must go through `app.is_admin()` or `app.is_admin_reader()`, never read the whitelist flags directly, or previews stop being faithful. The API gateway must accept the custom header (CORS); this is unproven until a real run. There is no "view as a specific person". Previewing player while not on the roster shows a viewer.
+
 ## 60. A read-only admin sees admin screens but changes nothing
 
 - **Date:** 2026-12-08

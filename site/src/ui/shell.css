@@ -37,3 +37,10 @@
   .h1s { font-size: 72px; }
 }
 .page.menu { gap: 24px; }
+
+/* View as: the select in the admin bar and phone menu, and the band shown while previewing. */
+.viewas { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-ui); font-size: 16px; font-weight: 500; color: var(--band-adm-text); }
+.viewas select { min-height: 36px; border: 1px solid var(--band-line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: 500 16px var(--f-ui); padding: 0 8px; }
+.menu .viewas { color: var(--ink); }
+.preview-band { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: var(--amber); color: var(--forest-d); font-family: var(--f-ui); font-size: 16px; font-weight: 700; }
+.preview-band .btn.band-btn { background: var(--forest-d); color: #fff; border-color: var(--forest-d); }
