@@ -126,7 +126,7 @@ select throws_ok($$select public.whitelist_remove('900000000000000002')$$, '4250
 select throws_ok($$select public.whitelist_set_admin('900000000000000002', true)$$, '42501', null, 'not whitelisted: whitelist_set_admin is refused');
 select throws_ok($$select public.ensure_person()$$, '42501', 'This Discord account is not on the whitelist.', 'not whitelisted: ensure_person is refused');
 select is((select public.whoami()),
-  '{"signed_in": true, "discord_id": "900000000000000099", "discord_name": "Stranger Name", "whitelisted": false, "is_admin": false, "person_id": null, "display_name": null, "roles": []}'::jsonb,
+  '{"signed_in": true, "discord_id": "900000000000000099", "discord_name": "Stranger Name", "whitelisted": false, "is_admin": false, "is_read_admin": false, "person_id": null, "display_name": null, "roles": []}'::jsonb,
   'not whitelisted: whoami gives the Discord name, no role and no league data');
 
 -- 3. Viewer (whitelisted, not admin) ---------------------------------------------

@@ -87,6 +87,7 @@ export function AppGate() {
       const shell: ShellSession = {
         name: me.displayName ?? me.discordName ?? 'Signed in',
         isAdmin: me.isAdmin,
+        isReadAdmin: me.isReadAdmin,
         // My factions is for setting lists up. Once the season is live it goes away.
         onRoster: !!membership.data?.member && membership.data.stage !== 'live',
       }
@@ -95,10 +96,16 @@ export function AppGate() {
   }
 }
 
-/** Admin routes. A signed-in person who is not an admin goes back to Home; the database refuses them regardless. */
+/** Admin routes. A signed-in person who is not an admin goes back to Home; the database refuses them regardless. A read-only admin may look. */
 export function RequireAdmin() {
   const session = useSession()
-  return session.status === 'in' && session.whoami.isAdmin ? <Outlet /> : <Navigate to="/" replace />
+  return session.status === 'in' && session.whoami.canViewAdmin ? <Outlet /> : <Navigate to="/" replace />
+}
+
+/** Admin screens that only change things. A read-only admin goes back to the admin dashboard. */
+export function RequireFullAdmin() {
+  const session = useSession()
+  return session.status === 'in' && session.whoami.isAdmin ? <Outlet /> : <Navigate to="/admin" replace />
 }
 
 /** The consent page address belongs to the sign-in flow. Someone already in is sent home from it. */

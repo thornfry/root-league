@@ -1,6 +1,7 @@
 import { test, expect } from './support/fixtures'
 import { expectNoHorizontalScroll, PERSONAS, restAsPage, signInAs } from './support/browser'
 import { expectAccessible } from './support/axe'
+import { withDatabase } from './support/database'
 
 const inviteId = '100000000000000101'
 
@@ -71,4 +72,20 @@ test('S02: removal through the screen revokes the viewer session on its next req
   } finally {
     await context.close()
   }
+})
+
+test('S02: a read-only admin reaches the admin screens, sees no write controls, and is bounced from Fix it', async ({ page }) => {
+  await withDatabase((db) => db.query('update public.whitelist set is_read_admin = true where discord_id = $1', [PERSONAS.viewer.id]))
+  await signInAs(page, 'viewer')
+  await page.goto('/admin')
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
+  await expect(page.getByText('Read-only admin. You can look but not change anything.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Fix it', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'CSV', exact: true })).toHaveCount(0)
+  await page.goto('/admin/fixit')
+  await expect(page).toHaveURL(/\/admin$/)
+  await page.goto('/admin/whitelist')
+  await expect(page.getByRole('heading', { name: 'Whitelist', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Make admin' })).toHaveCount(0)
 })

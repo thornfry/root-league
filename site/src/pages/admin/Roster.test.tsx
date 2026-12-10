@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { adminJson, makeFakeDb, viewerJson } from '../../test-support/fakeDb'
+import { adminJson, makeFakeDb, readAdminJson, viewerJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 import type { Db } from '../../db/client'
 
@@ -15,8 +15,8 @@ let rpc: ReturnType<typeof vi.fn>
 function makeRow(person_id: string, list: string, position: number) {
   return { person_id, display_name: person_id, list, position, season_id: 'season', ranked_factions: ['cats', 'birds'], list_in: true, list_flagged: false }
 }
-function setup(admin = true) {
-  const fake = makeFakeDb({ whoami: admin ? adminJson() : viewerJson() })
+function setup(admin: boolean | 'read' = true) {
+  const fake = makeFakeDb({ whoami: admin === 'read' ? readAdminJson() : admin ? adminJson() : viewerJson() })
   const authRpc = fake.rpc
   rpc = vi.fn(async (name: string, args: Record<string, unknown>) => {
     if (!name.startsWith('roster_')) return authRpc(name)
@@ -118,4 +118,14 @@ describe('Roster', () => {
     }
     expect(rpc.mock.calls.filter(([name]) => name.startsWith('roster_'))).toHaveLength(0)
   }, 15_000)
+})
+
+describe('Roster as a read-only admin', () => {
+  it('shows the roster and the notice but no write controls', async () => {
+    setup('read'); renderApp('/admin/roster')
+    expect(await screen.findByText('Alice')).toBeVisible()
+    expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeVisible()
+    expect(screen.queryByRole('button', { name: /^(Move |Remove |To |Up$|Down$|Add$)/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument()
+  })
 })

@@ -5,7 +5,7 @@ import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { Tag } from '../ui/Tag'
 import { ToastProvider } from '../ui/Toast'
-import { ADMIN_NAV, isActive, playerNav, type NavItem } from './nav'
+import { adminNav, isActive, playerNav, type NavItem } from './nav'
 
 export const DESKTOP_QUERY = '(min-width: 900px)'
 
@@ -27,7 +27,10 @@ export function useIsDesktop(): boolean {
 
 export interface ShellSession {
   name: string
+  /** A full admin. */
   isAdmin: boolean
+  /** A read-only admin: sees the admin screens, changes nothing. */
+  isReadAdmin?: boolean
   /** Whether the menu shows My factions: the person is on the roster and the season has not started. */
   onRoster: boolean
   /** Shown in the desktop bar, such as "Season 1, live". */
@@ -67,19 +70,19 @@ function DesktopHeader({ session, pathname, onSignOut }: { session: ShellSession
             <span className="who">
               Signed in as <b>{session.name}</b>
             </span>
-            {session.isAdmin ? <Tag tone="adm">Admin</Tag> : null}
+            {session.isAdmin || session.isReadAdmin ? <Tag tone="adm">{session.isAdmin ? 'Admin' : 'Read-only admin'}</Tag> : null}
             <Button size="sm" className="band-btn" onClick={onSignOut}>
               Sign out
             </Button>
           </div>
         </div>
       </div>
-      {session.isAdmin ? (
+      {session.isAdmin || session.isReadAdmin ? (
         <div className="band adm">
           <div className="dtop adminbar">
             <span className="kicker">Admin</span>
             <nav aria-label="Admin">
-              <NavLinks items={ADMIN_NAV} pathname={pathname} />
+              <NavLinks items={adminNav(session.isAdmin)} pathname={pathname} />
             </nav>
           </div>
         </div>
@@ -117,10 +120,10 @@ function MenuPanel({ session, pathname, onSignOut }: { session: ShellSession; pa
   return (
     <nav id="phone-menu" className="page menu" aria-label="Menu">
       <div>{playerNav(session.onRoster).map(link)}</div>
-      {session.isAdmin ? (
+      {session.isAdmin || session.isReadAdmin ? (
         <div className="stack8">
           <div className="kicker">Admin only</div>
-          {ADMIN_NAV.map(link)}
+          {adminNav(session.isAdmin).map(link)}
         </div>
       ) : null}
       <Button onClick={onSignOut}>Sign out</Button>

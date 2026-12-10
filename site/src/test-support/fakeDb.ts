@@ -14,6 +14,7 @@ export const viewerJson = (over: WhoamiJson = {}): WhoamiJson => ({
   discord_name: 'alex#1',
   whitelisted: true,
   is_admin: false,
+  is_read_admin: false,
   person_id: 'p-alex',
   display_name: 'Alex',
   roles: ['viewer'],
@@ -23,12 +24,16 @@ export const viewerJson = (over: WhoamiJson = {}): WhoamiJson => ({
 export const adminJson = (over: WhoamiJson = {}): WhoamiJson =>
   viewerJson({ is_admin: true, display_name: 'Dev admin', person_id: 'p-admin', roles: ['viewer', 'admin'], ...over })
 
+export const readAdminJson = (over: WhoamiJson = {}): WhoamiJson =>
+  viewerJson({ is_read_admin: true, display_name: 'Read-only admin', person_id: 'p-read-admin', roles: ['viewer', 'read_admin'], ...over })
+
 export const notInvitedJson = (over: WhoamiJson = {}): WhoamiJson => ({
   signed_in: true,
   discord_id: '100000000000000015',
   discord_name: 'stranger#9',
   whitelisted: false,
   is_admin: false,
+  is_read_admin: false,
   roles: [],
   ...over,
 })

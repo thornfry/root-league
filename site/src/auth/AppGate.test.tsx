@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { adminJson, makeFakeDb, notInvitedJson, SIGNED_OUT_JSON, viewerJson } from '../test-support/fakeDb'
+import { adminJson, makeFakeDb, notInvitedJson, readAdminJson, SIGNED_OUT_JSON, viewerJson } from '../test-support/fakeDb'
 import { renderApp } from '../test-support/renderApp'
 
 const h = vi.hoisted(() => ({ db: null as unknown, configured: true }))
@@ -189,6 +189,36 @@ describe('route guards', () => {
     const { router } = renderApp('/admin/whitelist')
     expect(await screen.findByRole('heading', { name: 'Whitelist' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/admin/whitelist')
+  })
+
+  it('lets a read-only admin reach an admin page', async () => {
+    h.db = makeFakeDb({ whoami: readAdminJson() }).db
+    const { router } = renderApp('/admin/whitelist')
+    expect(await screen.findByRole('heading', { name: 'Whitelist' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/admin/whitelist')
+  })
+
+  it.each(['/admin/fixit', '/admin/csv'])('sends a read-only admin from %s to the admin dashboard', async (path) => {
+    h.db = makeFakeDb({ whoami: readAdminJson() }).db
+    const { router } = renderApp(path)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'))
+  })
+
+  it.each(['/admin/fixit', '/admin/csv'])('lets a full admin reach %s', async (path) => {
+    h.db = makeFakeDb({ whoami: adminJson() }).db
+    const { router } = renderApp(path)
+    await screen.findByRole('navigation', { name: 'Admin' })
+    expect(router.state.location.pathname).toBe(path)
+  })
+
+  it('shows a read-only admin the admin bar without Fix it and CSV, tagged Read-only admin', async () => {
+    h.db = makeFakeDb({ whoami: readAdminJson() }).db
+    renderApp('/', 1280)
+    const bar = await screen.findByRole('navigation', { name: 'Admin' })
+    expect(within(bar).getByRole('link', { name: 'Whitelist' })).toBeInTheDocument()
+    expect(within(bar).queryByRole('link', { name: 'Fix it' })).not.toBeInTheDocument()
+    expect(within(bar).queryByRole('link', { name: 'CSV' })).not.toBeInTheDocument()
+    expect(screen.getByText('Read-only admin', { selector: '.tag' })).toHaveClass('adm')
   })
 
   it('sends a signed-in person away from the consent address', async () => {

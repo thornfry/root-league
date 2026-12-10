@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { adminJson, makeFakeDb, viewerJson } from '../../test-support/fakeDb'
+import { adminJson, makeFakeDb, readAdminJson, viewerJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 
 // Parallel build agents share this machine; allow the real route and auth queries to settle.
@@ -12,8 +12,8 @@ const h = vi.hoisted(() => ({ db: null as unknown }))
 vi.mock('../../db/client', () => ({ getSupabase: () => h.db, isConfigured: () => true }))
 
 const initial = { discord_id: '100000000000000001', label: 'Will', is_admin: true, added_at: '2026-11-26T12:00:00Z', added_by: null, added_person: { display_name: 'Will' } }
-function setup() {
-  const fake = makeFakeDb({ whoami: adminJson() })
+function setup(persona = adminJson()) {
+  const fake = makeFakeDb({ whoami: persona })
   let rows = [initial]
   const baseRpc = fake.rpc.getMockImplementation()!
   fake.rpc.mockImplementation(async (name: string, ...args: unknown[]) => {
@@ -69,6 +69,27 @@ it('edits labels, toggles Admin, and requires confirmation before removing', asy
   await waitFor(() => expect(screen.queryByText(initial.discord_id)).not.toBeInTheDocument())
 })
 
+it('makes and unmakes a read-only admin, and offers it only on rows that are not full admins', async () => {
+  const fake = setup()
+  const baseRpc = fake.rpc.getMockImplementation()!
+  const rows: (typeof initial & { is_read_admin?: boolean })[] = [initial, { ...initial, discord_id: '100000000000000002', label: 'Sam', is_admin: false, is_read_admin: false }]
+  const order = vi.fn().mockImplementation(() => ({ order: vi.fn(async () => ({ data: rows, error: null })) }))
+  h.db = { ...fake.db, from: vi.fn(() => ({ select: vi.fn(() => ({ order })) })) }
+  fake.rpc.mockImplementation(async (name: string, ...args: unknown[]) => {
+    const values = args[0] as { p_discord_id?: string; p_is_read_admin?: boolean } | undefined
+    if (name !== 'whitelist_set_read_admin') return baseRpc(name)
+    if (name === 'whitelist_set_read_admin') rows[1] = { ...rows[1]!, is_read_admin: values!.p_is_read_admin! }
+    return { data: {}, error: null }
+  })
+  renderApp('/admin/whitelist')
+  const user = userEvent.setup({ delay: null })
+  expect(await screen.findAllByRole('button', { name: 'Make read-only admin' })).toHaveLength(1)
+  await user.click(screen.getByRole('button', { name: 'Make read-only admin' }))
+  expect(fake.rpc).toHaveBeenCalledWith('whitelist_set_read_admin', { p_discord_id: '100000000000000002', p_is_read_admin: true })
+  await user.click(await screen.findByRole('button', { name: 'Remove read-only admin' }))
+  expect(fake.rpc).toHaveBeenCalledWith('whitelist_set_read_admin', { p_discord_id: '100000000000000002', p_is_read_admin: false })
+})
+
 it('shows server refusal on add and does not clear the input', async () => {
   const fake = setup()
   const base = fake.rpc.getMockImplementation()!
@@ -98,4 +119,14 @@ it('keeps the confirmation open when the server protects the last admin', async 
   await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove' }))
   expect(await within(screen.getByRole('dialog')).findByRole('alert')).toHaveTextContent('Cannot remove the last admin')
   expect(screen.getByText(initial.discord_id)).toBeVisible()
+})
+
+it('shows a read-only admin the table and tags but no write controls', async () => {
+  setup(readAdminJson())
+  renderApp('/admin/whitelist')
+  expect(await screen.findByText('100000000000000001')).toBeVisible()
+  expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeVisible()
+  expect(within(screen.getByRole('table')).getAllByText('Admin')).toHaveLength(2)
+  for (const name of ['Add', 'Check rows', 'Add the valid rows', 'Make admin', 'Remove admin', 'Make read-only admin', 'Edit label', 'Remove']) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/Or paste many/)).not.toBeInTheDocument()
 })

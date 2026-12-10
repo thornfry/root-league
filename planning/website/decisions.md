@@ -15,6 +15,13 @@ Entries 40 to 51 come from writing the [build sequence](build.md). They are numb
 
 Entries from 52 on come from Will's click-through of the running site on 2026-11-27.
 
+## 60. A read-only admin sees admin screens but changes nothing
+
+- **Date:** 2026-12-08
+- **Context:** Will wants to let someone look at the admin screens (whitelist, roster, results, the log) without being able to change anything. Decision [43](#43-roles-are-derived-and-only-admin-is-stored) made admin one flag on the whitelist entry, and decision [17](#17-permissions-come-from-four-app-roles) named the app roles.
+- **Decision:** The whitelist gets a second flag, `is_read_admin`, and a check that no row holds both flags. A read-only admin never sees less than a regular whitelisted player would, and never sees a play secret a player cannot: open picks and other people's ranked lists before lock stay hidden from them. `app.is_admin()` keeps meaning a full admin, and every write keeps `app.require_admin()`. Admin screens read through the new `app.is_admin_reader()` (full or read-only admin): the whitelist, every result submission, the log and the admin-only columns of the Players view. Play secrets (picks, ranked lists) stay on `app.is_admin()` or the player's own rule, and the log hides pick and roster rows from a read-only admin when a player could not read the row. Fix it and the CSV export and import stay full-admin only, because they read raw tables and the full log. A full admin grants and removes the role with `whitelist_set_read_admin`; making someone a full admin clears the flag, and the grant is refused for a full admin.
+- **Consequence:** This amends 43: two flags are now stored, and a row holds at most one. It adds a Read-only admin role to 17 (whoami reports `read_admin`). The last-admin guards still count full admins only. Any new admin screen reads through `is_admin_reader`; any new table with a play secret must keep it on `is_admin`.
+
 ## 59. Pairings carries the game list and results return Home
 
 - **Date:** 2026-11-27

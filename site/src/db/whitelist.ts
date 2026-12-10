@@ -39,6 +39,7 @@ export type WhitelistChange =
   | { kind: 'label'; id: string; label: string }
   | { kind: 'remove'; id: string }
   | { kind: 'admin'; id: string; admin: boolean }
+  | { kind: 'read_admin'; id: string; readAdmin: boolean }
 
 export async function changeWhitelist(change: WhitelistChange) {
   const db = getSupabase()
@@ -49,6 +50,7 @@ export async function changeWhitelist(change: WhitelistChange) {
       case 'label': return db.rpc('whitelist_label', { p_discord_id: change.id, p_label: change.label.trim() })
       case 'remove': return db.rpc('whitelist_remove', { p_discord_id: change.id })
       case 'admin': return db.rpc('whitelist_set_admin', { p_discord_id: change.id, p_is_admin: change.admin })
+      case 'read_admin': return db.rpc('whitelist_set_read_admin', { p_discord_id: change.id, p_is_read_admin: change.readAdmin })
     }
   })()
   if (result.error) throw result.error

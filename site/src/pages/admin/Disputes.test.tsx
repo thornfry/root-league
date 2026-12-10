@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { configure, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
-import { makeFakeDb, adminJson } from '../../test-support/fakeDb'
+import { makeFakeDb, adminJson, readAdminJson } from '../../test-support/fakeDb'
 import { renderApp } from '../../test-support/renderApp'
 
 configure({ asyncUtilTimeout: 10_000 })
@@ -60,4 +60,20 @@ it.each(['open', 'locked'])('shows the %s dashboard', async stage => {
   f.from.mockImplementation((table: string) => table === 'season_stage' ? { select: () => ({ eq: () => ({ single: async () => ({ data: { stage }, error: null }) }) }) } as ReturnType<typeof original> : original(table))
   renderApp('/admin')
   await screen.findByRole('heading', { name: stage === 'open' ? 'Lists open' : 'Lists locked, season not started' })
+})
+
+it('shows a read-only admin the answers and history but no Settle control', async () => {
+  setup('disputed', readAdminJson())
+  renderApp('/admin/disputes')
+  await screen.findByText('Says: Alex won')
+  expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'History of this game' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Settle game' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+})
+it('shows a read-only admin settled games without Reopen', async () => {
+  setup('settled', readAdminJson(), ['p-alex'])
+  renderApp('/admin/disputes')
+  await screen.findByText('Settled, 1')
+  expect(screen.queryByRole('button', { name: 'Reopen' })).not.toBeInTheDocument()
 })

@@ -1,5 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
-import { AppRoot, CONSENT_PATH, LeaveGate, RequireAdmin } from './auth/AppGate'
+import { AppRoot, CONSENT_PATH, LeaveGate, RequireAdmin, RequireFullAdmin } from './auth/AppGate'
 import { Pairings } from './pages/player/Pairings'
 import { ReportResult } from './pages/player/ReportResult'
 import { Placeholder } from './pages/Placeholder'
@@ -37,8 +37,13 @@ export const routes: RouteObject[] = [
           { path: '/admin/season', HydrateFallback: () => <p role="status">Loading season</p>, lazy: async () => ({ Component: (await import('./pages/admin/Season')).Season }) },
           { path: '/admin/start', HydrateFallback: () => <p role="status">Loading season</p>, lazy: async () => ({ Component: (await import('./pages/admin/StartSeason')).StartSeason }) },
           { path: '/admin/disputes', lazy: async () => ({ Component: (await import('./pages/admin/Disputes')).Disputes }) },
-          { path: '/admin/fixit', HydrateFallback: () => <p role="status">Loading Fix it</p>, lazy: async () => ({ Component: (await import('./pages/admin/FixIt')).FixIt }) },
-          { path: '/admin/csv', lazy: async () => ({ Component: (await import('./pages/admin/Csv')).Csv }) },
+          {
+            element: <RequireFullAdmin />,
+            children: [
+              { path: '/admin/fixit', HydrateFallback: () => <p role="status">Loading Fix it</p>, lazy: async () => ({ Component: (await import('./pages/admin/FixIt')).FixIt }) },
+              { path: '/admin/csv', lazy: async () => ({ Component: (await import('./pages/admin/Csv')).Csv }) },
+            ],
+          },
           { path: '/admin/pickems', lazy: async () => ({ Component: (await import('./pages/admin/PickemReport')).PickemReport }) },
         ],
       },

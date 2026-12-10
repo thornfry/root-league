@@ -261,14 +261,14 @@ isOneToOne: false
                   ]
                 },"whitelist": {
                   Row: {
-                    "added_at": string,"added_by": string | null,"discord_id": string,"is_admin": boolean,"label": string | null
+                    "added_at": string,"added_by": string | null,"discord_id": string,"is_admin": boolean,"is_read_admin": boolean,"label": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "added_at"?: string,"added_by"?: string | null,"discord_id": string,"is_admin"?: boolean,"label"?: string | null
+                    "added_at"?: string,"added_by"?: string | null,"discord_id": string,"is_admin"?: boolean,"is_read_admin"?: boolean,"label"?: string | null
                   }
                   Update: {
-                    "added_at"?: string,"added_by"?: string | null,"discord_id"?: string,"is_admin"?: boolean,"label"?: string | null
+                    "added_at"?: string,"added_by"?: string | null,"discord_id"?: string,"is_admin"?: boolean,"is_read_admin"?: boolean,"label"?: string | null
                   }
                   Relationships: [
                     {
@@ -626,6 +626,7 @@ isOneToOne: false
 "added_by": string | null,
 "discord_id": string,
 "is_admin": boolean,
+"is_read_admin": boolean,
 "label": string | null
             }
                           SetofOptions: {
@@ -643,6 +644,7 @@ isOneToOne: false
 "added_by": string | null,
 "discord_id": string,
 "is_admin": boolean,
+"is_read_admin": boolean,
 "label": string | null
             }
                           SetofOptions: {
@@ -660,6 +662,22 @@ isOneToOne: false
 "added_by": string | null,
 "discord_id": string,
 "is_admin": boolean,
+"is_read_admin": boolean,
+"label": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "whitelist"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"whitelist_set_read_admin":
+{ Args: { "p_discord_id": string,"p_is_read_admin": boolean }; Returns: {
+              "added_at": string,
+"added_by": string | null,
+"discord_id": string,
+"is_admin": boolean,
+"is_read_admin": boolean,
 "label": string | null
             }
                           SetofOptions: {

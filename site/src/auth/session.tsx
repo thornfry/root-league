@@ -81,3 +81,9 @@ export function AuthProviders({ children }: { children: ReactNode }) {
     </QueryClientProvider>
   )
 }
+
+/** True only for a full admin. A read-only admin sees the admin screens but the database refuses their writes. */
+export function useCanEdit(): boolean {
+  const session = useSession()
+  return session.status === 'in' && session.whoami.isAdmin
+}
