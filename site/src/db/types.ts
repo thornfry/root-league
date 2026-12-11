@@ -493,6 +493,15 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"pick_tallies":
+{ Args: { "p_game_ids": (string)[] }; Returns: {
+              "first_picks": number,
+"game_id": string,
+"person_id": string,
+"pickers": number,
+"second_picks": number
+            }[]
+                           },
 "publish_pairings":
 { Args: { "p_games": Json,"p_order": (string)[],"p_season_id": string,"p_seed": string }; Returns: undefined
                            },
