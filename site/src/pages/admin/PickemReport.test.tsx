@@ -101,11 +101,12 @@ it('keeps a non-admin out', async () => {
   expect(f.rpc).not.toHaveBeenCalledWith('pick_tallies', expect.anything())
 })
 
-it('shows a read-only admin the report with the notice', async () => {
+it('shows a read-only admin the seat shares with the notice, but not the most picked table', async () => {
   setup(readAdminJson())
   renderApp('/admin/pickems')
   await screen.findByText('Table 1')
   expect(screen.getByText('Read-only admin. You can look but not change anything.')).toBeInTheDocument()
   expect(cell('Alex', 1)).toHaveTextContent('71%')
-  expect(picked()[0]).toBe('1Alex415')
+  expect(screen.queryByRole('heading', { name: 'Most picked' })).toBeNull()
+  expect(screen.queryByRole('table', { name: 'Players by how often they are picked' })).toBeNull()
 })

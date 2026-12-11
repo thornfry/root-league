@@ -6,6 +6,7 @@ import { fetchPickTallies, mostBacked, pickShares, type BackedRow } from '../../
 import { findFaction } from '../../data/factions'
 import { Alert, Card, FactionSeal, Icon, Segmented, Tag, type FactionCode } from '../../ui'
 import { ReadOnlyNotice } from './ReadOnlyNotice'
+import { useCanEdit } from '../../auth/session'
 import { GameStatus } from '../player/Pairings'
 import '../player/pairings.css'
 import '../player/pickems.css'
@@ -16,6 +17,7 @@ const isOpen = (g: LeagueGame) => g.state === 'upcoming'
 
 export function PickemReport() {
   const db = getSupabase()
+  const canEdit = useCanEdit()
   const [filter, setFilter] = useState<ReportFilter>('All')
   const query = useQuery(pairingsQuery(db))
   const ids = query.data?.stage === 'live' ? query.data.games.map(g => g.id) : []
@@ -38,7 +40,7 @@ export function PickemReport() {
       <Segmented label="Filter tables" fit options={(['All', 'Open', 'Done'] as const).map(f => ({ value: f, label: f, count: count(f) }))} value={filter} onChange={setFilter} />
       <p className="report-legend"><span className="swatch" aria-hidden="true" /> Backed to win <span className="legend-win"><Icon name="crown" size={16} /> Winner</span></p>
     </div>
-    <MostPicked rows={mostBacked(visible, picks.data ?? [])} />
+    {canEdit ? <MostPicked rows={mostBacked(visible, picks.data ?? [])} /> : null}
     {!visible.length ? <Card pad={16}>No tables here.</Card> : <div>
       <div className="game-list-head" aria-hidden="true"><span>Table</span>{[1, 2, 3, 4].map(n => <span key={n}>Seat {n}</span>)}</div>
       <ul className="game-rows">{visible.map(g => {
