@@ -74,7 +74,8 @@ jobs:
       - run: supabase link --project-ref zxidkklftyuqgsqvkknl
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      - run: supabase db push --remote
+      # Hosted pushes ask for confirmation; CI has no terminal to answer.
+      - run: supabase db push --remote --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       - run: supabase migration list --remote
