@@ -8,7 +8,7 @@ import {
 } from '../../db/fixit'
 import { FACTIONS } from '../../data/factions'
 import { Alert, Button, Card, Field, Modal, Tag } from '../../ui'
-import { localDate } from '../player/GameDetails'
+import { localDate } from '../player/Pairings'
 import './FixIt.css'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`

@@ -71,7 +71,8 @@ test('S16: a viewer with the season open', async ({ page }, testInfo: TestInfo) 
     await page.getByRole('button', { name: 'Close menu', exact: true }).click()
   }
   await visit(page, '/players', 'Not ready')
-  await visit(page, '/pickems', /open when the season starts/)
+  await visit(page, '/pairings', 'Not started.')
+  await visit(page, '/pickems', /open when pairings are published/)
   await visit(page, '/info', 'League info')
   await visit(page, '/info/rules', 'League info')
   await visit(page, '/no-such-page', 'Page not found')
@@ -178,8 +179,13 @@ test('S16: a live season, every game state', async ({ page }) => {
   // A league player seated at the recorded, settled and open games.
   await signInFast(page, cast('Delaney'))
   await audit(page, 'My games')
+  await visit(page, '/pairings', 'Table 1')
+  for (const filter of ['Mine', 'Completed', 'Upcoming']) {
+    await page.getByRole('button', { name: new RegExp(`^${filter} `) }).click()
+    await audit(page, 'Table')
+  }
   await visit(page, '/game/1/result', 'Who won?')
-  await visit(page, '/', 'Settled by admin')
+  await visit(page, '/pairings', 'Settled by admin')
   await visit(page, '/game/5/result', 'Who won?')
   await page.getByRole('checkbox', { name: 'Delaney' }).check()
   await audit(page, 'Who won?')

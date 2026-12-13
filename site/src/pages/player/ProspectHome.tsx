@@ -32,6 +32,7 @@ export function ProspectHome({ membership: { season, stage, member } }: { member
         {factions.length ? <p>{factions.map(code => findFaction(code)?.name ?? code).join(', ')}</p> : null}
         {ready || stage === 'open' ? <ButtonLink to="/my-list" variant={ready ? 'default' : 'pri'}>{stage !== 'open' ? 'View my factions' : ready ? 'Edit my factions' : factions.length ? 'Finish my factions' : 'Pick my factions'}</ButtonLink> : null}
       </Card>
+      <Card pad={16} className="stack"><h2 className="disp h2">Pairings</h2><p className="muted">Not published yet.</p><ButtonLink to="/pairings">See the layout</ButtonLink></Card>
     </div>
   </>
 }

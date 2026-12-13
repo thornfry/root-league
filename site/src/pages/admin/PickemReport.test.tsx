@@ -96,7 +96,7 @@ it('waits for the season to start', async () => {
 it('keeps a non-admin out', async () => {
   const f = setup(viewerJson())
   renderApp('/admin/pickems')
-  await screen.findByRole('link', { name: 'Home' })
+  await screen.findByRole('link', { name: 'Pairings' })
   expect(screen.queryByRole('heading', { name: "Pick'em report" })).toBeNull()
   expect(f.rpc).not.toHaveBeenCalledWith('pick_tallies', expect.anything())
 })
