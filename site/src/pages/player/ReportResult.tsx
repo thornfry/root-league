@@ -6,7 +6,7 @@ import { getSupabase } from '../../db/client'
 import { pairingsQuery, type LeagueGame } from '../../db/games'
 import { fetchOwnResult, submitResult } from '../../db/results'
 import { Alert, Button, Card } from '../../ui'
-import { SeatFaction } from './Pairings'
+import { SeatFaction } from './GameDetails'
 
 export function ReportResult() {
   const { gameNo } = useParams()
@@ -28,7 +28,7 @@ export function ReportResult() {
 
   if (query.isPending) return <p role="status">Loading game…</p>
   if (query.isError) return <Alert tone="bad">Could not load game: {query.error.message}</Alert>
-  if (!game) return <div className="stack"><h1 className="disp h1s">No such game</h1><Link to="/pairings">All pairings</Link></div>
+  if (!game) return <div className="stack"><h1 className="disp h1s">No such game</h1><Link to="/">Back to Home</Link></div>
 
   return <div className="stack18 pairings-view">
     <div className="stack8">
@@ -39,7 +39,7 @@ export function ReportResult() {
       : seated && own.isPending ? <p role="status">Loading your result…</p>
       : seated && own.isError ? <Alert tone="bad">Could not load your result: {own.error.message}</Alert>
       : <ResultForm key={game.id} game={game} initial={own.data ?? []} adminSettlement={!seated} />}
-    <Link to="/pairings">Back to pairings</Link>
+    <Link to="/">Back to Home</Link>
   </div>
 }
 

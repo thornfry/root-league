@@ -89,7 +89,7 @@ docker build -f site/Dockerfile \
 docker run --rm -p 8080:8080 root-league-site
 ```
 
-Open `/` and `/pairings/game/3`: both serve the SPA. Missing assets return 404.
+Open `/` and `/game/3/result`: both serve the SPA. Missing assets return 404.
 `/assets/` contains Vite-fingerprinted files cached for one year; HTML and other
 files revalidate. The final image contains Caddy and `dist/`, with no Node,
 source files, database credentials or seed inputs.

@@ -29,8 +29,7 @@ function renderShell(session: ShellSession, path = '/', width = 375, onViewAs?: 
         children: [
           { path: '/', element: <Placeholder title="Home" /> },
           { path: '/players', element: <Placeholder title="Standings" /> },
-          { path: '/pairings', element: <Placeholder title="Pairings" /> },
-          { path: '/game/:gameNo', element: <Placeholder title="Game" /> },
+          { path: '/game/:gameNo/result', element: <Placeholder title="Report result" /> },
           { path: '/admin/roster', element: <Placeholder title="Roster" /> },
         ],
       },
@@ -60,6 +59,7 @@ describe('Shell at phone width (375)', () => {
     const menu = screen.getByRole('navigation', { name: 'Menu' })
     const names = within(menu).getAllByRole('link').map((a) => a.textContent)
     expect(names).toEqual([...labels(playerNav(true)), ...labels(ADMIN_NAV)])
+    expect(names).not.toContain('Pairings')
     expect(within(menu).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull()
@@ -161,10 +161,10 @@ describe('Shell at desktop width (1280)', () => {
     expect(screen.queryByText('Admin', { selector: '.tag' })).toBeNull()
   })
 
-  it('marks the current page, and a game page marks Pairings', () => {
-    renderShell(admin, '/game/3', 1280)
-    expect(screen.getByRole('link', { name: 'Pairings' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  it('marks Home on the result page', () => {
+    renderShell(player, '/game/3/result', 1280)
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('link', { name: 'Pairings' })).not.toBeInTheDocument()
   })
 
   it('marks Dashboard only on its own page, not on every admin page', () => {

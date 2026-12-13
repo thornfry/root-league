@@ -7,7 +7,7 @@ import { getSupabase } from '../../db/client'
 import { pairingsQuery, type LeagueGame } from '../../db/games'
 import { clearPick, fetchLeaderboard, fetchPicks, savePick, type ScoredPick } from '../../db/picks'
 import { Alert, ButtonLink, Card, Icon, SeatCell, Segmented, Tag, type FactionCode } from '../../ui'
-import { GameStatus } from './Pairings'
+import { GameStatus } from './GameDetails'
 import './pickems.css'
 
 type PickFilter = 'All' | 'Open' | 'Done'
@@ -79,7 +79,7 @@ export function Pickems() {
   if (pairings.isPending) return <div className="stack"><h1 className="disp h1s">Pick&apos;ems</h1><p role="status">Loading pick’ems…</p></div>
   if (pairings.isError) return <div className="stack"><h1 className="disp h1s">Pick&apos;ems</h1><Alert tone="bad">Could not load pick’ems: {pairings.error.message}</Alert></div>
   const title = <div className="stack8"><div className="kicker">{season?.name ?? 'No current season'}</div><h1 className="disp h1s">Pick&apos;ems</h1></div>
-  if (pairings.data.stage !== 'live') return <div className="stack18">{title}<p>Pick’ems open when pairings are published.</p></div>
+  if (pairings.data.stage !== 'live') return <div className="stack18">{title}<p>Pick’ems open when the season starts.</p></div>
 
   const mineRow = board.data?.find(row => row.person_id === personId)
   const open = pickable.filter(g => g.state === 'upcoming')

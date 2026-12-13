@@ -11,9 +11,8 @@ export interface NavItem {
 }
 
 export const PLAYER_NAV: NavItem[] = [
-  { to: '/', label: 'Home', end: true },
+  { to: '/', label: 'Home', end: true, also: ['/game'] },
   { to: '/players', label: 'Standings' },
-  { to: '/pairings', label: 'Pairings', also: ['/game'] },
   { to: '/pickems', label: "Pick'ems" },
 ]
 
@@ -45,6 +44,5 @@ export function playerNav(onRoster: boolean): NavItem[] {
 
 export function isActive(item: NavItem, pathname: string): boolean {
   const hit = (p: string) => pathname === p || pathname.startsWith(`${p}/`)
-  if (item.end) return pathname === item.to
-  return hit(item.to) || (item.also ?? []).some(hit)
+  return (item.end ? pathname === item.to : hit(item.to)) || (item.also ?? []).some(hit)
 }

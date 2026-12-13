@@ -49,7 +49,7 @@ function StartFlow({ data }: { data: StartData }) {
     catch (failure) { setError(failure instanceof Error ? failure.message : 'Publish failed.'); setResult(null); void client.invalidateQueries({ queryKey: ['admin-start'] }) }
     finally { setPublishing(false) }
   }
-  if (published || data.stage === 'live') return <Alert tone="ok">The season has started. <Link to="/pairings">See the pairings</Link>. Joining is closed.</Alert>
+  if (published || data.stage === 'live') return <Alert tone="ok">The season has started. Joining is closed.</Alert>
   return <div className="stack18">
     <h2 className="disp h2b">{ready ? 'Ready to start' : 'Not ready to start'}</h2>
     {checks.map(c => <Alert key={c.link + c.text} tone={c.ok ? 'ok' : 'bad'}>{c.text} {!c.ok && !c.problems?.length && <Link to={c.link}>Fix this</Link>}
@@ -70,7 +70,7 @@ function StartFlow({ data }: { data: StartData }) {
         {result.players.map((p, i) => <Card pad={16} key={p.id}><h3>P{i + 1}: {p.name}</h3><p>Ranked list: {p.list.map(f => findFaction(f)?.name ?? f).join(', ')}</p>{result.report.players.find(r => r.id === p.id)?.games.map(g => <p key={g.gameNo}>Table {g.gameNo}: {findFaction(g.faction ?? '')?.name ?? g.faction}, rank {g.rank}, seat {g.seat}</p>)}</Card>)}
         {result.report.tables.map(t => <Card pad={16} key={t.gameNo}><h3>Table {t.gameNo}: {data.season.maps?.[t.map]}</h3><p>Reach: {t.reach}. Mix: {t.militant} militant, {t.insurgent} insurgent. Rules: {t.broken.length ? t.broken.join(', ') : 'Met'}.</p></Card>)}
         <Card pad={20}><h3>Meetings</h3><p>Fewest: {result.report.meetings.fewest}. Most: {result.report.meetings.most}. Spread: {result.report.meetings.spread}. Map repeats: {result.report.meetings.mapRepeats}.</p><details><summary>All player meetings</summary>{result.report.meetings.pairs.map((p, i) => <p key={i}>{p.a} and {p.b}: {p.count}</p>)}</details></Card>
-        {canEdit && <Card pad={20}><h2 className="disp h2b">4. Publish</h2><p>Pairings go live, joining closes and pick'ems open.</p><Button disabled={busy || !ready} onClick={() => void publish()}>Publish pairings</Button> <Button disabled={busy} onClick={() => setResult(null)}>Discard draft</Button></Card>}
+        {canEdit && <Card pad={20}><h2 className="disp h2b">4. Publish</h2><p>The season starts, joining closes and pick’ems open.</p><Button disabled={busy || !ready} onClick={() => void publish()}>Publish pairings</Button> <Button disabled={busy} onClick={() => setResult(null)}>Discard draft</Button></Card>}
       </>}
     </>}
   </div>
