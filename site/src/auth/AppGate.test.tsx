@@ -230,9 +230,9 @@ describe('route guards', () => {
 
   it('keeps the address while signed out, so a deep link survives a reload', async () => {
     h.db = makeFakeDb({ signedIn: false, whoami: SIGNED_OUT_JSON }).db
-    const { router } = renderApp('/pairings')
+    const { router } = renderApp('/game/1/result')
     await screen.findByRole('button', { name: 'Continue with Discord' })
-    expect(router.state.location.pathname).toBe('/pairings')
+    expect(router.state.location.pathname).toBe('/game/1/result')
   })
 })
 

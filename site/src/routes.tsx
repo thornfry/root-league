@@ -1,6 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { AppRoot, CONSENT_PATH, LeaveGate, RequireAdmin, RequireFullAdmin } from './auth/AppGate'
-import { Pairings } from './pages/player/Pairings'
 import { ReportResult } from './pages/player/ReportResult'
 import { Placeholder } from './pages/Placeholder'
 import { Home } from './pages/player/Home'
@@ -19,8 +18,8 @@ export const routes: RouteObject[] = [
       { path: CONSENT_PATH, element: <LeaveGate /> },
       { path: '/', element: <Home /> },
       { path: '/players', element: <Players /> },
-      { path: '/pairings', element: <Pairings /> },
-      { path: '/game/:gameNo', element: <Navigate to="/pairings" replace /> },
+      { path: '/pairings/*', element: <Navigate to="/" replace /> },
+      { path: '/game/:gameNo', element: <Navigate to="/" replace /> },
       { path: '/game/:gameNo/result', element: <ReportResult /> },
       { path: '/pickems', element: <Pickems /> },
       { path: '/pickems/leaderboard', element: <PickemLeaderboard /> },

@@ -6,7 +6,7 @@ A league for the board game Root. Every game is a table of 4, each player plays 
 
 The league website is where the season runs. Sign in with Discord to:
 
-- **See** your games on Home and every game, with seats, factions and maps, on Pairings.
+- **See** your games and report results on Home.
 - **Report** a result once your game is done.
 - **Check** the Standings.
 - **Make** pick'ems on games you are sitting out.

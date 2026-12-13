@@ -5,7 +5,7 @@ import { pairingsQuery } from '../../db/games'
 import { useCanEdit } from '../../auth/session'
 import { Alert, Card } from '../../ui'
 import { ReadOnlyNotice } from './ReadOnlyNotice'
-import { localDate } from '../player/Pairings'
+import { localDate } from '../player/GameDetails'
 
 export function Dashboard() {
   const canEdit = useCanEdit()

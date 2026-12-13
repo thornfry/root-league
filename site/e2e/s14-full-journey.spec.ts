@@ -118,7 +118,7 @@ test('S14: the full journey from the empty season to a played one', async ({ pag
       await expectNoHorizontalScroll(page)
     })
 
-    await test.step('the other players join, and Pairings shows the layout with no names', async () => {
+    await test.step('the other players join and appear on Standings', async () => {
       // Seven more people have joined and ranked every faction, as the real league would over time.
       await withDatabase(async (db) => {
         const names: CastName[] = ['Delaney', 'Alex', 'Matt', 'Nick', 'Adam', 'Zach', 'Kyra', 'David']
@@ -131,11 +131,6 @@ test('S14: the full journey from the empty season to a played one', async ({ pag
           )
         }
       })
-      await navigate(page, 'Pairings')
-      await expect(page.getByText('Not started.', { exact: false })).toBeVisible()
-      await expect(page.getByText('P1', { exact: true }).first()).toBeVisible()
-      await expect(page.getByRole('main')).not.toContainText(/Delaney|Alex|Matt|Marquise|Eyrie/)
-      await expectNoHorizontalScroll(page)
       await navigate(page, 'Standings')
       await expect(page.getByRole('main')).toContainText('Delaney')
       // Before the lock the viewer reads their own ranked list and nobody else's.
@@ -180,15 +175,11 @@ test('S14: the full journey from the empty season to a played one', async ({ pag
     const pickGame = games.find((g) => !g.names.includes('Spectator') && g.game_no !== mine.game_no)!
     const pickWinner = pickGame.names[0] as CastName
 
-    await test.step('a league player sees Pairings, with Mine', async () => {
+    await test.step('a league player sees her games on Home', async () => {
       await signInFast(page, identity('Delaney'))
-      await expect(page.getByRole('region', { name: 'My games' })).toBeVisible()
-      await navigate(page, 'Pairings')
-      await expect(page.getByRole('group', { name: 'Filter games' }).getByRole('button', { name: /^Mine 2$/ })).toBeVisible()
-      await expect(page.getByRole('group', { name: 'Filter games' }).getByRole('button', { name: /^All 4$/ })).toBeVisible()
-      await page.getByRole('button', { name: /^Mine / }).click()
-      await expect(page.getByRole('button', { name: /^Mine / })).toHaveAttribute('aria-pressed', 'true')
-      await expect(page.getByRole('heading', { name: /^Table \d+$/ }).first()).toBeVisible()
+      const myGames = page.getByRole('region', { name: 'My games' })
+      await expect(myGames.getByRole('article')).toHaveCount(2)
+      await expect(myGames.getByRole('link', { name: 'Report result' })).toHaveCount(2)
       await expectNoHorizontalScroll(page)
     })
 
@@ -231,8 +222,9 @@ test('S14: the full journey from the empty season to a played one', async ({ pag
       await admin.getByRole('checkbox', { name: pickWinner }).check()
       await admin.getByRole('button', { name: 'Submit', exact: true }).click()
       await expect(admin).toHaveURL(/\/$/)
-      await admin.goto('/pairings')
-      await expect(admin.getByRole('article', { name: `Table ${pickGame.game_no}` })).toContainText('Settled by admin')
+      await admin.goto(`/admin/disputes?g=${pickGame.game_no}`)
+      await expect(admin.getByRole('heading', { name: 'History of this game' })).toBeVisible()
+      await expect(admin.getByRole('heading', { name: new RegExp(`^Table ${pickGame.game_no}, `) })).toBeVisible()
       await page.goto('/pickems')
       await expect(page.locator('.scorecard')).toContainText('3 points')
       await page.getByRole('link', { name: /Leaderboard/ }).click()

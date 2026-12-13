@@ -6,7 +6,7 @@ import { fetchGameHistory, pairingsQuery, type LeagueGame } from '../../db/games
 import { useCanEdit } from '../../auth/session'
 import { Alert, Button, Card } from '../../ui'
 import { ReadOnlyNotice } from './ReadOnlyNotice'
-import { localDate, SeatFaction } from '../player/Pairings'
+import { localDate, SeatFaction } from '../player/GameDetails'
 
 export function Disputes() {
   const db = getSupabase()
