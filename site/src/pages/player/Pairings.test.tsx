@@ -42,6 +42,7 @@ it.each([viewerJson(), viewerJson({ roles: ['viewer', 'prospect'] }), adminJson(
   expect(main).toHaveTextContent(Intl.DateTimeFormat().resolvedOptions().timeZone) // local zone is explicitly named
   expect(main).not.toHaveTextContent(names[0]!)
   expect(main).not.toHaveTextContent('Marquise')
+  expect(main).not.toHaveTextContent(/Autumn|Winter/) // the board at each table stays hidden
   // The shell reads only the viewer's membership. Pre-start pairings must
   // never request people, game seats, results, or anyone else's roster row.
   for (const [index, [table]] of f.from.mock.calls.entries()) {
@@ -79,6 +80,7 @@ it('shows the badge and name only, a crown on the winner, and no result line', a
   expect(within(row).getAllByRole('img').map(i => i.getAttribute('aria-label'))).toEqual(['Marquise de Cat', 'Eyrie Dynasties', 'Riverfolk Company', 'Woodland Alliance'])
   expect(row).not.toHaveTextContent('Marquise de Cat')
   expect(within(row).getAllByText('Winner')).toHaveLength(1)
+  expect(screen.getByRole('main')).not.toHaveTextContent(/Autumn|Winter/) // no board per table
   expect(screen.getByRole('main')).not.toHaveTextContent(/Won by|The admin will decide/)
 })
 it('puts Report result or Edit result beside the status on any game you sit at that is still open', async () => {

@@ -50,7 +50,7 @@ export function Pairings() {
       <Alert tone="info"><b>Not started.</b> Names and factions show up when the season starts. {season.lists_lock_at ? <>Lists lock {localDate(season.lists_lock_at)}.</> : 'The lists lock date has not been set.'}</Alert>
       {layout ? <><p className="muted">Layout for {season.capacity} players, {season.games_each} games each. Player numbers are dealt at random when the admin starts the season.</p>
         <div className="pairing-layout">{layout.games.map((g, i) => <Card as="article" key={i}>
-          <div className="rowb p-head"><h2 className="disp h2">Table {i + 1}</h2><span>{season.maps?.[g.map]}</span><Tag>Not started</Tag></div>
+          <div className="rowb p-head"><h2 className="disp h2">Table {i + 1}</h2><Tag>Not started</Tag></div>
           <div className="layout-seats">{g.slots.map((slot, seat) => <div key={seat}><div className="kicker">Seat {seat + 1}</div><span className="num">P{slot + 1}</span></div>)}</div>
         </Card>)}</div></> : <Card pad={16}>The admin is setting up this season’s layout.</Card>}
     </> : <>
@@ -63,7 +63,6 @@ export function Pairings() {
           return <li key={g.id}><article className="card game-row" aria-label={`Table ${g.game_no}`}>
             <div className="tcol">
               <h2 className="tno disp">Table {g.game_no}</h2>
-              <span className="tmap">{g.mapName}</span>
               <span className="tact"><GameStatus game={g} />
                 {report ? <ButtonLink to={`/game/${g.game_no}/result`} size="sm" variant={g.state === 'upcoming' ? 'pri' : 'default'}>{g.state === 'upcoming' ? 'Report result' : 'Edit result'}</ButtonLink> : null}</span>
             </div>
