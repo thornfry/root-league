@@ -23,6 +23,6 @@ Start here once the Supabase migrations are applied and the Discord provider is 
 
 1. **Generate** a domain under **Settings → Networking → Public Networking → Generate Domain**. Use Railway's detected target port, or enter `8080` if it asks you to choose a port. The current site is [root-league-production.up.railway.app](https://root-league-production.up.railway.app/). [Railway public domains](https://docs.railway.com/deployments/monorepo#3-generate-public-domains)
 2. **Open** Supabase **Authentication → URL Configuration**. Set **Site URL** to the Railway HTTPS address and add the exact home-page URL with a trailing `/` under **Redirect URLs**. Save. Discord continues to use the Supabase callback already registered in the Discord portal. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
-3. **Check** the Railway home page and `/game/3/result` in a signed-out browser. Both should show the Discord sign-in gate.
+3. **Check** the Railway home page and `/pairings/game/3` in a signed-out browser. Both should show the Discord sign-in gate.
 4. **Test** the Discord button from the home page. After consent, you should land back on Railway and see **Not invited** until your Discord ID is whitelisted.
 5. **Continue** to [Real IDs and data](setup-runbook.md#real-ids-and-data) once sign-in returns to the site.

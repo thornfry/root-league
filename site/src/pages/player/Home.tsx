@@ -7,7 +7,7 @@ import { pickableGames, useMyPicks, usePickemBoard } from './Pickems'
 import { getSupabase } from '../../db/client'
 import { pairingsQuery, filterGames } from '../../db/games'
 import type { LeagueGame } from '../../db/games'
-import { GameStatus, GameWinners, SeatFaction } from './GameDetails'
+import { GameStatus, GameWinners, SeatFaction } from './Pairings'
 import { ProspectHome } from './ProspectHome'
 
 export function Home() {
